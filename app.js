@@ -31,112 +31,7 @@ function initPasswordToggles(root) {
 }
 initPasswordToggles();
 
-(function initParticles() {
-  const canvas = $('#particleCanvas');
-  if (getComputedStyle(canvas).display === 'none') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    canvas.style.display = 'none';
-    return;
-  }
-  const ctx = canvas.getContext('2d');
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
-  }
-  let resizePending = false;
-  window.addEventListener('resize', () => {
-    if (resizePending) return;
-    resizePending = true;
-    requestAnimationFrame(() => { resizePending = false; resize(); });
-  });
-  resize();
-
-  const SPRITE = 128;
-  const sprites = [];
-  function buildSprites() {
-    const css = getComputedStyle(document.documentElement);
-    const colors = [css.getPropertyValue('--gold').trim() || '#ffc42e', css.getPropertyValue('--orange').trim() || '#ff7a3d', '#ffffff'];
-    sprites.length = 0;
-    for (const color of colors) {
-      const c = document.createElement('canvas');
-      c.width = c.height = SPRITE;
-      const g = c.getContext('2d');
-      const r = SPRITE / 2;
-
-      const body = g.createRadialGradient(r, r, 0, r, r, r);
-      body.addColorStop(0, 'rgba(255,255,255,0.02)');
-      body.addColorStop(0.7, 'rgba(255,255,255,0.04)');
-      body.addColorStop(0.92, color);
-      body.addColorStop(1, 'rgba(255,255,255,0)');
-      g.globalAlpha = 0.45;
-      g.fillStyle = body;
-      g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.fill();
-
-      const rim = g.createLinearGradient(0, 0, SPRITE, SPRITE);
-      rim.addColorStop(0, 'rgba(255,255,255,0.95)');
-      rim.addColorStop(0.45, color);
-      rim.addColorStop(1, 'rgba(255,255,255,0.05)');
-      g.globalAlpha = 0.6;
-      g.strokeStyle = rim;
-      g.lineWidth = SPRITE * 0.022;
-      g.beginPath(); g.arc(r, r, r * 0.95, 0, Math.PI * 2); g.stroke();
-
-      const shine = g.createRadialGradient(r * 0.62, r * 0.55, 0, r * 0.62, r * 0.55, r * 0.3);
-      shine.addColorStop(0, 'rgba(255,255,255,0.95)');
-      shine.addColorStop(1, 'rgba(255,255,255,0)');
-      g.globalAlpha = 0.75;
-      g.fillStyle = shine;
-      g.beginPath(); g.arc(r * 0.62, r * 0.55, r * 0.3, 0, Math.PI * 2); g.fill();
-      g.globalAlpha = 0.35;
-      g.strokeStyle = 'rgba(255,255,255,0.9)';
-      g.lineWidth = SPRITE * 0.018;
-      g.lineCap = 'round';
-      g.beginPath(); g.arc(r, r, r * 0.74, Math.PI * 0.15, Math.PI * 0.42); g.stroke();
-      sprites.push(c);
-    }
-  }
-  buildSprites();
-  new MutationObserver(buildSprites).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  function spawn(initial) {
-    const small = Math.random() < 0.72;
-    const r = small ? 3 + Math.random() * 7 : 12 + Math.random() * 26;
-    return {
-      x: Math.random() * window.innerWidth,
-      y: initial ? Math.random() * window.innerHeight : window.innerHeight + r + Math.random() * 60,
-      r,
-      speed: (small ? 0.22 : 0.12) + Math.random() * 0.35,
-      wobble: 0.4 + Math.random() * 1.2,
-      phase: Math.random() * Math.PI * 2,
-      freq: 0.004 + Math.random() * 0.008,
-      alpha: small ? 0.35 + Math.random() * 0.35 : 0.14 + Math.random() * 0.2,
-      sprite: Math.random() < 0.55 ? 0 : (Math.random() < 0.6 ? 1 : 2)
-    };
-  }
-  const COUNT = window.innerWidth < 700 ? 16 : 30;
-  const bubbles = Array.from({ length: COUNT }, () => spawn(true));
-
-  let frame = 0;
-  function tick() {
-    frame++;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    for (const b of bubbles) {
-      b.y -= b.speed;
-      const x = b.x + Math.sin(frame * b.freq + b.phase) * b.wobble * 8;
-      if (b.y < -b.r * 2) Object.assign(b, spawn(false));
-      const fadeTop = Math.min(1, b.y / 160);
-      ctx.globalAlpha = b.alpha * Math.max(0, fadeTop);
-      ctx.drawImage(sprites[b.sprite] || sprites[0], x - b.r, b.y - b.r, b.r * 2, b.r * 2);
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-})();
+// A lebegő buborékok (részecske-vászon) az új dizájnból kikerültek.
 
 let accounts = [];
 let activeUsername = '';
@@ -1347,9 +1242,110 @@ function casinoPct(n, digits = 1) {
 let casinoPrizes = [];
 let casinoSpinning = false;
 
-function setCasinoReel(index, iconHtml) {
+// Tekercsek: mindegyikben egy végtelen ikonszalag fut fentről lefelé, a végén lassulva, kis visszarugózással áll meg.
+// A szalag k-adik ikonja (pos - k) * magasság képponttal lejjebb van a tekercs ablakánál, így ahogy a pos nő,
+// az ikonok lefelé haladnak, és fentről mindig újak jönnek. Egyszerre két cella látszik, ezeket újrahasznosítjuk.
+const CASINO_REEL_SPEED = 16; // ikon/másodperc teljes sebességnél
+const CASINO_REEL_RAMP = 0.35; // ennyi másodperc alatt gyorsul fel
+const CASINO_REEL_BACK = 1.2; // a megálláskori visszarugózás erőssége
+const casinoReels = [0, 1, 2].map(() => ({ pos: 0, icons: new Map(), phase: 'idle', v: 0 }));
+let casinoReelRaf = 0;
+
+function casinoReelIcon(st, k) {
+  if (!st.icons.has(k)) st.icons.set(k, casinoRandomIcon());
+  return st.icons.get(k);
+}
+
+function drawCasinoReel(index) {
   const el = $('#casinoReel' + index);
-  if (el) el.innerHTML = iconHtml;
+  if (!el) return;
+  const st = casinoReels[index];
+  if (el.children.length !== 2 || !el.firstElementChild.classList.contains('slot-cell')) {
+    el.innerHTML = '<div class="slot-cell"></div><div class="slot-cell"></div>';
+  }
+  const h = el.clientHeight || 58;
+  const base = Math.floor(st.pos);
+  for (const k of [base, base + 1]) {
+    const cell = el.children[((k % 2) + 2) % 2];
+    if (cell.dataset.k !== String(k)) { cell.dataset.k = String(k); cell.innerHTML = casinoIconHtml(casinoReelIcon(st, k)); }
+    cell.style.transform = 'translateY(' + ((st.pos - k) * h).toFixed(2) + 'px)';
+  }
+  el.classList.toggle('is-fast', st.v > CASINO_REEL_SPEED * 0.55);
+}
+
+// Álló tekercs egy adott ikonnal.
+function setCasinoReel(index, key) {
+  Object.assign(casinoReels[index], { pos: 0, icons: new Map([[0, key]]), phase: 'idle', v: 0 });
+  const el = $('#casinoReel' + index);
+  if (el) el.innerHTML = '';
+  drawCasinoReel(index);
+}
+
+function casinoReelFrame(now) {
+  let active = false;
+  casinoReels.forEach((st, i) => {
+    if (st.phase === 'idle') return;
+    active = true;
+    const dt = Math.max(0, Math.min(0.05, (now - st.last) / 1000));
+    st.last = now;
+    if (st.phase === 'spin') {
+      const ramp = Math.max(0, Math.min(1, (now - st.t) / 1000 / CASINO_REEL_RAMP));
+      st.v = CASINO_REEL_SPEED * ramp * ramp;
+      st.pos += st.v * dt;
+    } else {
+      // Lassulás easeOutBack görbén: a sebesség az elején pont a pörgési sebesség, a végén kicsit túlfut és visszaáll.
+      const x = Math.max(0, Math.min(1, (now - st.t) / st.dur));
+      const c1 = CASINO_REEL_BACK, c3 = c1 + 1, u = x - 1;
+      st.pos = st.from + (st.to - st.from) * (1 + c3 * u * u * u + c1 * u * u);
+      st.v = (st.to - st.from) * (3 * c3 * u * u + 2 * c1 * u) / (st.dur / 1000);
+      if (x >= 1) {
+        Object.assign(st, { pos: st.to, v: 0, phase: 'idle' });
+        const done = st.done; st.done = null;
+        if (done) done();
+      }
+    }
+    drawCasinoReel(i);
+  });
+  casinoReelRaf = active ? requestAnimationFrame(casinoReelFrame) : 0;
+}
+
+function startCasinoReels() {
+  const now = performance.now();
+  casinoReels.forEach((st, i) => {
+    if ($('#casinoReel' + i)) Object.assign(st, { phase: 'spin', t: now, last: now, v: 0 });
+  });
+  if (!casinoReelRaf) casinoReelRaf = requestAnimationFrame(casinoReelFrame);
+}
+
+// Megállítja a tekercset a megadott ikonon. A cél ikon legalább két hellyel a látható fölött van, így nem ugrik be.
+function stopCasinoReel(index, key) {
+  const st = casinoReels[index];
+  return new Promise((resolve) => {
+    if (st.phase !== 'spin') { setCasinoReel(index, key); resolve(); return; }
+    const v = Math.max(st.v, CASINO_REEL_SPEED * 0.5);
+    const to = Math.ceil(st.pos + 2.4);
+    st.icons.set(to, key);
+    const startSlope = 3 * (CASINO_REEL_BACK + 1) - 2 * CASINO_REEL_BACK;
+    Object.assign(st, { phase: 'stop', from: st.pos, to, t: performance.now(), dur: startSlope * (to - st.pos) / v * 1000, done: resolve });
+  });
+}
+
+// A tekercsek egymás után állnak meg, balról jobbra.
+async function stopCasinoReels(keys, gap) {
+  const stops = [];
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, gap));
+    stops.push(stopCasinoReel(i, keys[i]).then(() => $('#casinoReel' + i)?.classList.remove('spinning')));
+  }
+  await Promise.all(stops);
+}
+
+// Vesztes sor: a három ikon soha nem egyezik (az csak nyereménynél, jackpotkor fordul elő).
+function casinoLossIcons() {
+  const a = casinoRandomIcon();
+  let b = casinoRandomIcon();
+  if (b === a) b = CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(a) + 1) % CASINO_ICON_KEYS.length];
+  return [a, b, CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(b) + 3) % CASINO_ICON_KEYS.length]];
 }
 
 async function loadCasinoPrizes() {
@@ -1526,7 +1522,7 @@ async function loadCasinoFeeds() {
 }
 
 function loadCasino() {
-  for (let i = 0; i < 3; i++) setCasinoReel(i, casinoIconHtml(CASINO_ICON_KEYS[i % CASINO_ICON_KEYS.length]));
+  if (!casinoSpinning) for (let i = 0; i < 3; i++) setCasinoReel(i, CASINO_ICON_KEYS[i % CASINO_ICON_KEYS.length]);
   const resultEl = $('#casinoSpinResult');
   if (resultEl) { resultEl.innerHTML = ''; resultEl.className = 'casino-result'; }
   loadCasinoPrizes();
@@ -1546,25 +1542,19 @@ async function spinCasino() {
   $$('.slot-reel').forEach((el) => el.classList.remove('won', 'tier-rare', 'tier-epic', 'tier-legendary'));
   $$('.slot-reel').forEach((el) => el.classList.add('spinning'));
   $('.slot-machine-lever-track')?.classList.add('pulled');
+  $('.slot-machine')?.classList.remove('is-jackpot');
+  startCasinoReels();
 
   const spinPromise = fetch(BACKEND_URL + '/api/casino/spin', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + session.token }
   }).then((r) => r.json()).catch(() => ({ ok: false }));
 
-  const cycleTimer = setInterval(() => {
-    for (let i = 0; i < 3; i++) {
-      const reel = $('#casinoReel' + i);
-      if (reel && reel.classList.contains('spinning')) setCasinoReel(i, casinoIconHtml(casinoRandomIcon()));
-    }
-  }, 90);
-
   const [data] = await Promise.all([spinPromise, new Promise((r) => setTimeout(r, 1300))]);
   $('.slot-machine-lever-track')?.classList.remove('pulled');
 
   if (!data || !data.ok) {
-    clearInterval(cycleTimer);
-    $$('.slot-reel').forEach((el) => el.classList.remove('spinning'));
+    await stopCasinoReels(casinoLossIcons(), 140);
     resultEl.textContent = (data && data.reason === 'no_spin_available') ? 'Nincs elérhető pörgetésed.' : (data && data.message) || 'A pörgetés sikertelen volt, próbáld újra.';
     resultEl.className = 'casino-result error';
     casinoSpinning = false;
@@ -1572,33 +1562,24 @@ async function spinCasino() {
     return;
   }
 
-  // A tekercsek egymás után állnak meg.
-  let finalIcons;
-  if (data.win) {
-    finalIcons = [data.prizeIcon, data.prizeIcon, data.prizeIcon];
-  } else {
-    const a = casinoRandomIcon();
-    let b = casinoRandomIcon();
-    if (b === a) b = CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(a) + 1) % CASINO_ICON_KEYS.length];
-    finalIcons = [a, b, CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(b) + 3) % CASINO_ICON_KEYS.length]];
-  }
-  for (let i = 0; i < 3; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, 320));
-    $('#casinoReel' + i)?.classList.remove('spinning');
-    setCasinoReel(i, casinoIconHtml(finalIcons[i]));
-  }
-  clearInterval(cycleTimer);
+  // Nyereménynél mind a három tekercs ugyanazon az ikonon áll meg: jackpot.
+  const finalIcons = data.win ? [data.prizeIcon, data.prizeIcon, data.prizeIcon] : casinoLossIcons();
+  await stopCasinoReels(finalIcons, 420);
 
   if (data.win) {
     const big = ['rare', 'epic', 'legendary'].includes(data.prizeTier);
     $$('.slot-reel').forEach((el) => { el.classList.add('won'); if (big) el.classList.add('tier-' + data.prizeTier); });
+    $('.slot-machine')?.classList.add('is-jackpot');
     const where = data.prizeKind === 'pp' ? 'Jóváírtuk az egyenlegeden.'
       : data.prizeKind === 'spin' ? 'Már pörgethetsz is vele.'
         : 'A játékszerver pár másodpercen belül kiosztja.';
     resultEl.innerHTML = `<span class="casino-result-tier tier-${escapeHtml(data.prizeTier)}">${escapeHtml(data.prizeTierLabel || '')}${data.pityTriggered ? ' - garantált' : ''}</span><b>${escapeHtml(data.prizeName)}</b><small>${where}</small>`;
     resultEl.className = 'casino-result win tier-' + data.prizeTier;
     if (typeof data.ppBalance === 'number') applyPpBalance(data.ppBalance);
-    setTimeout(() => $$('.slot-reel').forEach((el) => el.classList.remove('won')), 3500);
+    setTimeout(() => {
+      $$('.slot-reel').forEach((el) => el.classList.remove('won'));
+      $('.slot-machine')?.classList.remove('is-jackpot');
+    }, 3500);
   } else {
     resultEl.innerHTML = '<b>Most nem nyertél</b><small>Közelebb kerültél a garantált ritka nyereményhez.</small>';
     resultEl.className = 'casino-result';
@@ -2066,7 +2047,7 @@ $('#btnConfirm2faSetup').addEventListener('click', async () => {
 
 function showRecoveryCodes(codes) {
   lastGeneratedRecoveryCodes = codes;
-  $('#securityRecoveryCodesList').innerHTML = codes.map((c) => `<div class="account-row" style="cursor:default;"><span class="account-row-name" style="text-align:center; font-family:monospace; letter-spacing:.05em;">${escapeHtml(c)}</span></div>`).join('');
+  $('#securityRecoveryCodesList').innerHTML = codes.map((c) => `<div class="account-row" style="cursor:var(--cur-default, default);"><span class="account-row-name" style="text-align:center; font-family:monospace; letter-spacing:.05em;">${escapeHtml(c)}</span></div>`).join('');
   showSecurityPanel('securityRecoveryCodesPanel');
 }
 
@@ -2237,21 +2218,9 @@ $('#btnDisableSecurityPin').addEventListener('click', async () => {
   }
 });
 
-const NAV_GROUPS_KEY = 'solaryn.navGroups';
-
-function readOpenNavGroups() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(NAV_GROUPS_KEY));
-    return new Set(Array.isArray(raw) ? raw : []);
-  } catch { return new Set(); }
-}
-
-function persistOpenNavGroups() {
-  try {
-    const open = $$('.app-nav-group.open').map((g) => g.dataset.navGroup).filter(Boolean);
-    localStorage.setItem(NAV_GROUPS_KEY, JSON.stringify(open));
-  } catch {  }
-}
+// A menücsoportok a lenti menüsávból felugró listák: egyszerre egy lehet nyitva,
+// és oldalváltáskor mind bezárul. (A kívülre kattintást és az Esc-et a shell.js kezeli.)
+try { localStorage.removeItem('solaryn.navGroups'); } catch {  }
 
 function setNavGroupOpen(group, open) {
   if (open) {
@@ -2265,27 +2234,23 @@ function setNavGroupOpen(group, open) {
   group.querySelector('.app-nav-group-head')?.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
+function closeNavGroups() {
+  $$('.app-nav-group.open').forEach((group) => setNavGroupOpen(group, false));
+}
+
 function syncNavGroups(view) {
   $$('.app-nav-group').forEach((group) => {
     const holds = !!group.querySelector(`.app-nav-item[data-view="${view}"]`);
     group.querySelector('.app-nav-group-head')?.classList.toggle('holds-active', holds);
-    if (holds) setNavGroupOpen(group, true);
   });
-  persistOpenNavGroups();
+  closeNavGroups();
 }
 
 $$('.app-nav-group').forEach((group) => {
   const head = group.querySelector('.app-nav-group-head');
   if (!head) return;
   head.setAttribute('aria-expanded', 'false');
-  head.addEventListener('click', () => {
-    setNavGroupOpen(group, !group.classList.contains('open'));
-    persistOpenNavGroups();
-  });
-});
-readOpenNavGroups().forEach((name) => {
-  const group = document.querySelector(`.app-nav-group[data-nav-group="${name}"]`);
-  if (group) setNavGroupOpen(group, true);
+  head.addEventListener('click', () => setNavGroupOpen(group, !group.classList.contains('open')));
 });
 
 function switchView(view) {

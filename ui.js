@@ -8,140 +8,6 @@
 
   const BACKEND_ORIGIN = (typeof BACKEND_URL === 'string' && BACKEND_URL) || 'https://api.solaryn.hu:25572';
 
-  function setStaggerIndexes(root) {
-    const scope = root || document;
-    ['.app-nav-item', '.app-nav-divider'].forEach((sel) => {
-      $$(sel, scope).forEach((el, i) => el.style.setProperty('--i', i));
-    });
-    $$('.stat-badge', scope).forEach((el, i) => el.style.setProperty('--i', i));
-  }
-
-  function initCardSpotlight() {
-    if (window.matchMedia('(pointer: coarse)').matches || reduced()) return;
-    let pending = null;
-    let lastCard = null;
-
-    document.addEventListener('pointermove', (e) => {
-      const card = e.target.closest && e.target.closest('.card:not(.card-static)');
-      if (card !== lastCard && lastCard) lastCard.style.setProperty('--spot', '0');
-      lastCard = card;
-      if (!card) return;
-      pending = { card, x: e.clientX, y: e.clientY };
-      if (pending.queued) return;
-      pending.queued = true;
-      requestAnimationFrame(() => {
-        if (!pending) return;
-        const { card: c, x, y } = pending;
-        const r = c.getBoundingClientRect();
-        c.style.setProperty('--mx', ((x - r.left) / r.width * 100).toFixed(1) + '%');
-        c.style.setProperty('--my', ((y - r.top) / r.height * 100).toFixed(1) + '%');
-        c.style.setProperty('--spot', '1');
-        pending = null;
-      });
-    }, { passive: true });
-
-    document.addEventListener('pointerleave', () => {
-      if (lastCard) { lastCard.style.setProperty('--spot', '0'); lastCard = null; }
-    }, { passive: true });
-  }
-
-  function initRipples() {
-    document.addEventListener('pointerdown', (e) => {
-      if (reduced()) return;
-      const btn = e.target.closest && e.target.closest(
-        '.btn-glow, .btn-outline, .btn-buy, .btn-discord, .legal-tab, .perms-mode-tab, .faq-q'
-      );
-      if (!btn || btn.disabled) return;
-      const r = btn.getBoundingClientRect();
-      const size = Math.max(r.width, r.height) * 2.2;
-      const span = document.createElement('span');
-      span.className = 'ripple';
-      span.style.width = span.style.height = size + 'px';
-      span.style.left = (e.clientX - r.left) + 'px';
-      span.style.top = (e.clientY - r.top) + 'px';
-      btn.appendChild(span);
-      setTimeout(() => span.remove(), 620);
-    }, { passive: true });
-  }
-
-  function initTopbarScroll() {
-    const bar = $('.app-topbar');
-    if (!bar) return;
-    const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
-  let revealObserver = null;
-  function initReveal() {
-    if (!('IntersectionObserver' in window)) return;
-    revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const el = en.target;
-        el.classList.add('revealed');
-        revealObserver.unobserve(el);
-        el.addEventListener('animationend', () => {
-          el.classList.remove('reveal', 'revealed');
-        }, { once: true });
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  }
-  function applyReveal(view) {
-    if (!revealObserver || reduced()) return;
-    const fold = window.innerHeight * 0.92;
-    $$('.card, .info-box', view).forEach((el, i) => {
-      if (el.dataset.revealDone) return;
-      if (el.getBoundingClientRect().top < fold) return;
-      el.dataset.revealDone = '1';
-      el.style.setProperty('--i', i % 4);
-      el.classList.add('reveal');
-      revealObserver.observe(el);
-    });
-  }
-  let closeDrawer = () => {};
-  function initMobileDrawer() {
-    const sidebar = $('.app-sidebar');
-    const topbar = $('.app-topbar');
-    if (!sidebar || !topbar) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mobile-menu-btn';
-    btn.id = 'mobileMenuBtn';
-    btn.setAttribute('aria-label', 'Menü megnyitása');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-controls', 'appSidebar');
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>';
-    topbar.insertBefore(btn, topbar.firstChild);
-
-    const scrim = document.createElement('div');
-    scrim.className = 'sidebar-scrim';
-    scrim.setAttribute('aria-hidden', 'true');
-    (document.querySelector('.app-shell') || document.body).appendChild(scrim);
-
-    const open = () => {
-      sidebar.classList.add('open');
-      scrim.classList.add('visible');
-      btn.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-      const first = sidebar.querySelector('.app-nav-item');
-      if (first) first.focus({ preventScroll: true });
-    };
-    closeDrawer = () => {
-      if (!sidebar.classList.contains('open')) return;
-      sidebar.classList.remove('open');
-      scrim.classList.remove('visible');
-      btn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    };
-
-    btn.addEventListener('click', () => (sidebar.classList.contains('open') ? closeDrawer() : open()));
-    scrim.addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
-    window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) closeDrawer(); });
-  }
-
   function initTopProgress() {
     const bar = document.createElement('div');
     bar.className = 'top-progress';
@@ -206,18 +72,12 @@
     const original = window.switchView;
     window.switchView = function (view) {
       original(view);
-      closeDrawer();
       window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
       if (!applyingHash) {
         const hash = view === 'home' ? '' : '#' + view;
         if (window.location.hash !== hash) {
           history.pushState({ view }, '', window.location.pathname + window.location.search + hash);
         }
-      }
-      const active = $('.view.active');
-      if (active) {
-        applyReveal(active);
-        setStaggerIndexes(active);
       }
     };
 
@@ -243,7 +103,6 @@
       new MutationObserver(() => {
         if (shell.classList.contains('hidden') || shell.dataset.hashApplied) return;
         shell.dataset.hashApplied = '1';
-        setStaggerIndexes();
         setTimeout(applyHash, 60);
       }).observe(shell, { attributes: true, attributeFilter: ['class'] });
     }
@@ -494,12 +353,6 @@
   }
 
   function boot() {
-    setStaggerIndexes();
-    initCardSpotlight();
-    initRipples();
-    initTopbarScroll();
-    initReveal();
-    initMobileDrawer();
     initTopProgress();
     initToast();
     initViewWrapper();

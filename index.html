@@ -34,13 +34,10 @@
   <link rel="preconnect" href="https://api.solaryn.hu:25572" crossorigin />
   <link rel="dns-prefetch" href="https://api.solaryn.hu" />
   <link rel="preload" as="font" type="font/woff" href="assets/fonts/solaryn-block.woff" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin />
 
-  <script src="theme.js?v=20261106a"></script>
-  <link rel="stylesheet" href="style.css?v=20261103a" />
-  <link rel="stylesheet" href="ui.css?v=20261014a" />
-  <link rel="stylesheet" href="design.css?v=20261103a" />
-  <link rel="stylesheet" href="seasonal.css?v=20261014a" />
-  <link rel="stylesheet" href="block.css?v=20261115a" />
+  <script src="theme.js?v=20261129b"></script>
+  <link rel="stylesheet" href="center.css?v=20261129e" />
 
   <script type="application/ld+json">
   {
@@ -62,10 +59,6 @@
 <body>
   <a class="skip-link" href="#appMainContent">Ugrás a tartalomra</a>
 
-  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
-
-  <canvas id="authSky" class="auth-sky" aria-hidden="true"></canvas>
-  <div class="boot-chip" aria-hidden="true"><img src="assets/solaryn-icon.png?v=20261122" alt="" width="32" height="32" /><span>Betöltés</span></div>
 
   <section id="authScreen" class="auth-screen" data-auth-mode="login">
     <div class="auth-split">
@@ -220,12 +213,7 @@
   </section>
 
   <div id="appScreen" class="app-shell hidden">
-    <nav class="app-sidebar" id="appSidebar" aria-label="Fő navigáció">
-      <div class="app-brand">
-        <img class="brand-logo-img" src="assets/solaryn-icon.png?v=20261122" alt="" width="34" height="34" />
-        <div class="auth-brand-name">SOLARCENTER<small>Solaryn Network</small></div>
-      </div>
-
+    <nav class="app-dock" id="appDock" aria-label="Fő navigáció">
       <div class="app-nav">
         <button class="app-nav-item" data-view="home">
           <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -233,12 +221,13 @@
         </button>
 
         <div class="app-nav-group" data-nav-group="character">
-          <button type="button" class="app-nav-item app-nav-group-head">
+          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCharacter">
             <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
             <span>Karakter</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub">
+          <div class="app-nav-sub" id="navSubCharacter">
+            <div class="app-nav-sub-title" aria-hidden="true">Karakter</div>
             <button class="app-nav-item" data-view="skin"><span>Skin / köpeny</span></button>
             <button class="app-nav-item" data-view="cosmetics"><span>Kiegészítők</span></button>
             <button class="app-nav-item" data-view="market"><span>Piac</span></button>
@@ -250,12 +239,13 @@
         </div>
 
         <div class="app-nav-group" data-nav-group="coin">
-          <button type="button" class="app-nav-item app-nav-group-head">
+          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCoin">
             <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15.9v1.1h-2v-1.1a3.6 3.6 0 0 1-2.8-2.4l1.8-.7a1.8 1.8 0 0 0 1.8 1.3c.8 0 1.4-.4 1.4-1s-.5-.9-1.7-1.2c-1.8-.5-3-1.2-3-2.9a2.8 2.8 0 0 1 2.5-2.6V7.3h2v1.1a3.2 3.2 0 0 1 2.3 2l-1.8.7a1.5 1.5 0 0 0-1.5-1.1c-.7 0-1.2.3-1.2.9s.6.8 1.8 1.2c1.9.5 2.9 1.3 2.9 2.9a2.9 2.9 0 0 1-2.5 2.9z"/></svg>
             <span>PrémiumPont</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub">
+          <div class="app-nav-sub" id="navSubCoin">
+            <div class="app-nav-sub-title" aria-hidden="true">PrémiumPont</div>
             <button class="app-nav-item" data-view="coin"><span>Vásárlás</span></button>
             <button class="app-nav-item" data-view="wallet"><span>Egyenleg</span></button>
             <button class="app-nav-item" data-view="transfer"><span>Átutalás</span></button>
@@ -268,18 +258,15 @@
           <svg viewBox="0 0 24 24"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span>Rangok</span>
         </button>
-        <button class="app-nav-item" data-view="sanction">
-          <svg viewBox="0 0 24 24"><path d="M12 2l8 3.5v6c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5v-6z"/></svg>
-          <span>Kitiltáscsökkentés</span>
-        </button>
 
         <div class="app-nav-group" data-nav-group="community">
-          <button type="button" class="app-nav-item app-nav-group-head">
+          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCommunity">
             <svg viewBox="0 0 24 24"><path d="M11 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm-8.5 20a8.5 8.5 0 0 1 17 0zM19 8a3.5 3.5 0 1 0 0 7 .5.5 0 0 0 0-1 2.5 2.5 0 1 1 0-5 .5.5 0 0 0 0-1z"/></svg>
             <span>Közösség</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub">
+          <div class="app-nav-sub" id="navSubCommunity">
+            <div class="app-nav-sub-title" aria-hidden="true">Közösség</div>
             <button class="app-nav-item" data-view="players"><span>Játékosok</span></button>
             <button class="app-nav-item" data-view="casino"><span>Casino</span></button>
             <button class="app-nav-item hidden" data-view="mediaCalendar" id="navMediaCalendar"><span>Média naptár</span></button>
@@ -290,18 +277,14 @@
           </div>
         </div>
 
-        <button class="app-nav-item" data-view="security">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 11-3.6-2.6-7-6-7-11V5z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Biztonság</span>
-        </button>
-
         <div class="app-nav-group admin-nav-item hidden" data-nav-group="admin">
-          <button type="button" class="app-nav-item app-nav-group-head">
+          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubAdmin">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5V6z" stroke-linejoin="round"/><path d="M12 9v4M12 15.6v.1" stroke-linecap="round"/></svg>
             <span>Admin</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub">
+          <div class="app-nav-sub" id="navSubAdmin">
+            <div class="app-nav-sub-title" aria-hidden="true">Admin</div>
             <button class="app-nav-item admin-nav-item hidden" data-view="staffTasks" id="navStaffTasks"><span>Teendők</span><span class="app-nav-badge hidden" id="navStaffTasksBadge"></span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="shopLock" data-permission="global.shopLock"><span>Vásárlások leállítása</span><span class="app-nav-badge hidden" id="navShopLockBadge">Le</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="paymentsAdmin" data-permission="global.paymentsManage"><span>Fizetés (Tebex)</span><span class="app-nav-badge hidden" id="navTebexBadge">Teszt</span></button>
@@ -327,20 +310,25 @@
             <button class="app-nav-item admin-nav-item hidden" data-view="permissions" id="navPermissionsBtn"><span>Jogok</span></button>
           </div>
         </div>
-      </div>
 
-      <div class="app-nav-spacer"></div>
-
-      <div class="app-nav-bottom">
-        <button class="app-nav-item" data-view="faq">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></svg>
-          <span>GYIK</span>
-        </button>
-        <a class="app-nav-item" href="https://dc.solaryn.hu" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24"><path d="M20 5.5A17 17 0 0 0 15.7 4l-.3.6a13 13 0 0 1 3.6 1.3A15 15 0 0 0 12 4a15 15 0 0 0-7 1.9A13 13 0 0 1 8.6 4.6L8.3 4A17 17 0 0 0 4 5.5C1.8 9 1.2 12.4 1.4 15.8a17 17 0 0 0 4.9 2.4l.8-1.3a10 10 0 0 1-1.6-.7l.4-.3a12 12 0 0 0 10.2 0l.4.3a10 10 0 0 1-1.6.7l.8 1.3a17 17 0 0 0 4.9-2.4c.3-4.2-.6-7.6-2.6-10.3zM8.9 14.3c-.8 0-1.5-.8-1.5-1.7s.6-1.7 1.5-1.7 1.5.8 1.5 1.7-.6 1.7-1.5 1.7zm6.2 0c-.8 0-1.5-.8-1.5-1.7s.6-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7z"/></svg>
-          <span>Discord</span>
-        </a>
-        <div class="app-nav-version" id="centerVersion"></div>
+        <div class="app-nav-group" data-nav-group="more">
+          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubMore">
+            <svg viewBox="0 0 24 24"><path d="M3 10h4v4H3zm7 0h4v4h-4zm7 0h4v4h-4z"/></svg>
+            <span>Több</span>
+            <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
+          </button>
+          <div class="app-nav-sub" id="navSubMore">
+            <div class="app-nav-sub-title" aria-hidden="true">Több</div>
+            <button class="app-nav-item" data-view="security"><span>Biztonság</span></button>
+            <button class="app-nav-item" data-view="faq"><span>GYIK</span></button>
+            <button class="app-nav-item" data-view="sanction"><span>Kitiltáscsökkentés</span></button>
+            <a class="app-nav-item" href="https://dc.solaryn.hu" target="_blank" rel="noopener noreferrer">
+              <span>Discord</span>
+              <svg class="app-nav-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="app-nav-version" id="centerVersion"></div>
+          </div>
+        </div>
       </div>
     </nav>
 
@@ -375,6 +363,14 @@
             <button id="btnManageAccounts">
               <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               <span>Fiókok kezelése</span>
+            </button>
+            <button type="button" id="btnTopbarSecurity">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 11-3.6-2.6-7-6-7-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span>Biztonság</span>
+            </button>
+            <button type="button" id="btnAppearance">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+              <span>Megjelenés</span>
             </button>
             <button id="btnLogout">
               <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 17l5-5-5-5M21 12H9m3 9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/></svg>
@@ -422,7 +418,26 @@
             </div>
           </div>
 
-          <div class="content-grid">
+          <nav class="home-quick" aria-label="Gyors elérés">
+            <button type="button" class="quick-tile" data-view-link="coin">
+              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
+              <span class="quick-text"><b>PP vásárlás</b><small>Azonnal megjelenik a fiókodon</small></span>
+            </button>
+            <button type="button" class="quick-tile" data-view-link="skin">
+              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8.5 3 3 6l2 4.5 3-1.2V21h8V9.3l3 1.2L21 6l-5.5-3c-.4 1.8-1.7 3-3.5 3s-3.1-1.2-3.5-3z"/></svg></span>
+              <span class="quick-text"><b>Skin és köpeny</b><small>Tölts fel, vagy válassz az alapokból</small></span>
+            </button>
+            <button type="button" class="quick-tile" data-view-link="ranks">
+              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z"/></svg></span>
+              <span class="quick-text"><b>Rangok</b><small>PrémiumPontból, azonnal beállítva</small></span>
+            </button>
+            <button type="button" class="quick-tile" data-view-link="casino">
+              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3" stroke-linecap="square"/></svg></span>
+              <span class="quick-text"><b>Casino</b><small>Pörgetés az aktív napjaidért</small></span>
+            </button>
+          </nav>
+
+          <div class="content-grid home-grid">
             <div>
               <div class="card news-card hidden" id="homeNewsCard">
                 <div class="card-title">Legfrissebb hír</div>
@@ -520,10 +535,8 @@
           <div class="content-grid">
             <div>
               <div class="card transfer-card">
-                <div class="redeem-icon">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10.5h20"/><circle cx="17" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg>
-                </div>
-                <p class="transfer-fee-note">Jelenlegi egyenleged: <b id="walletPageBalance">0 Ft</b></p>
+                <div class="card-title">Feltöltés</div>
+                <p class="transfer-fee-note wallet-now">Jelenlegi egyenleged: <b id="walletPageBalance">0 Ft</b></p>
                 <label>Feltöltendő összeg (Ft)</label>
                 <div class="topup-presets" id="walletTopupPresets"></div>
                 <input type="number" id="walletTopupInput" placeholder="Vagy írd be az összeget" min="500" max="500000" step="500" />
@@ -534,19 +547,30 @@
               <div class="card transfer-card pp-exchange-card hidden" id="ppExchangeCard"></div>
             </div>
 
-            <div class="side-rail" data-side-rail="wallet"></div>
+            <aside class="page-aside" data-help>
+              <div class="info-box">
+                <div class="info-box-title">Így működik</div>
+                <ul class="info-list">
+                  <li>Kártyával a Tebexen töltheted fel, euróban fizetve.</li>
+                  <li>PrémiumPontból is visszaválthatod.</li>
+                  <li>Az Egyenlegből bármit megvehetsz újabb fizetés nélkül.</li>
+                </ul>
+              </div>
+            </aside>
           </div>
         </section>
 
         <section class="view" data-view="coin">
-          <h1 class="page-title">PrémiumPont</h1>
+          <h1 class="page-title">PP vásárlás</h1>
           <p class="page-note">Vásárolj PrémiumPont (PP) csomagokat, hogy hozzáférj a szerver exkluzív tartalmaihoz - a vásárlás után a PP azonnal megjelenik az egyenlegedben - a Centerben, a kliensben és minden szerveren.</p>
 
           <div class="content-grid">
             <div>
               <div class="bundle-shelf hidden" id="bundleShelf"></div>
               <div class="pkg-grid" id="coinPkgGrid"></div>
+            </div>
 
+            <aside class="page-aside" data-help>
               <div class="info-box">
                 <div class="info-box-title">
                   <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
@@ -577,9 +601,7 @@
                 </div>
                 <p class="info-text">A jóváírás a fizetés visszaigazolása után azonnal megtörténik. Ha pár perc múlva sincs meg, keresd a csapatot a Discordon.</p>
               </div>
-            </div>
-
-            <div class="side-rail" data-side-rail="coin"></div>
+            </aside>
           </div>
         </section>
 
@@ -587,25 +609,13 @@
           <h1 class="page-title">Rangok</h1>
           <p class="page-note">Vásárolj rangot a felgyűjtött PrémiumPontodból - a rangot a plugin automatikusan beállítja, amint levonásra kerül a PP.</p>
 
+          <ul class="fact-strip" aria-label="Tudnivalók">
+            <li><b>Csak PrémiumPontból</b><span>A rangot az egyenlegedből veszed, nem bankkártyával.</span></li>
+            <li><b>Nincs kockázat</b><span>Ha nincs elég PP-d, a vásárlás nem történik meg, és a PP-d sem vonódik le.</span></li>
+            <li><b>Azonnali</b><span>A jóváírás automatikus, a plugin rögtön beállítja a rangot.</span></li>
+          </ul>
+
           <div class="rank-compare" id="rankGrid"></div>
-
-          <div class="content-grid rank-footer-grid">
-            <div>
-              <div class="info-box">
-                <div class="info-box-title">
-                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                  Tudnivalók
-                </div>
-                <ul class="info-list">
-                  <li>A rangokat kizárólag a <b>PrémiumPont</b>-egyenlegedből tudod megvásárolni, nem bankkártyával.</li>
-                  <li>Ha nincs elég PP-d, a vásárlás nem történik meg, és a PP-d sem vonódik le.</li>
-                  <li>A jóváírás automatikus és azonnali.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="side-rail" data-side-rail="ranks"></div>
-          </div>
         </section>
 
         <section class="view" data-view="transfer">
@@ -615,9 +625,7 @@
           <div class="content-grid">
             <div>
               <div class="card transfer-card">
-                <div class="redeem-icon">
-                  <svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 8h13M17 4l3 4-3 4M17 16H4M7 12l-3 4 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </div>
+                <div class="card-title">Új átutalás</div>
                 <label>Címzett felhasználóneve</label>
                 <input type="text" id="transferRecipientInput" placeholder="Játékosnév" />
                 <label>Mennyiség (PP)</label>
@@ -631,7 +639,15 @@
               </div>
             </div>
 
-            <div class="side-rail" data-side-rail="transfer"></div>
+            <aside class="page-aside" data-help>
+              <div class="info-box">
+                <div class="info-box-title">Tudnivalók</div>
+                <ul class="info-list">
+                  <li>Minden átutalásra 10% díj kerül felszámításra.</li>
+                  <li>A megjegyzést a címzett az utalás megérkezésekor látja.</li>
+                </ul>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -678,14 +694,13 @@
           <h1 class="page-title">Kódbeváltás</h1>
           <p class="page-note">Írd be a hívásban vagy ajándékba kapott kódodat az alábbi mezőbe.</p>
 
-          <div class="content-grid">
-            <div>
+          <div class="redeem-stage">
               <div class="card redeem-card">
-                <div class="redeem-icon">
-                  <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7m16-4H4a1 1 0 0 0-1 1v3h18v-3a1 1 0 0 0-1-1zm-9 0V6a2 2 0 1 0-2 2m4-2v2m0-2a2 2 0 1 1 2 2"/></svg>
+                <div class="redeem-ticket-head">
+                  <span class="redeem-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7c-1.2-2.8-5-3.4-5-1.2C7 7 9.5 7 12 7zm0 0c1.2-2.8 5-3.4 5-1.2C17 7 14.5 7 12 7z"/></svg></span>
+                  <span class="redeem-ticket-label">Ajándékkód</span>
                 </div>
-                <div class="card-title" style="justify-content:center;">Ajándékkód</div>
-                <input type="text" id="redeemInput" class="redeem-input" placeholder="Pl. NYAR2026" maxlength="12" autocomplete="off" spellcheck="false" />
+                <input type="text" id="redeemInput" class="redeem-input" placeholder="Pl. NYAR2026" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Ajándékkód" />
                 <button class="btn-glow" id="redeemSubmit">Beváltás</button>
                 <p class="redeem-result" id="redeemResult"></p>
               </div>
@@ -707,9 +722,6 @@
                   <div class="how-step-desc">A jutalom automatikusan jóváíródik a fiókodon, amint csatlakozol.</div>
                 </div>
               </div>
-            </div>
-
-            <div class="side-rail" data-side-rail="redeem"></div>
           </div>
         </section>
 
@@ -717,23 +729,19 @@
           <h1 class="page-title">Skin</h1>
           <p class="page-note">Egyedi skin feltöltés (.png, 64x64/64x32 vagy ennek HD többszöröse - pl. 128x128, 256x256, egészen 2048x2048/2048x1024-ig -, klasszikus vagy slim modell) - ugyanaz a skin jelenik meg a szerveren és a SolarLauncherben is. HD skin feltöltésekor az lesz a skined (nem lehet egyszerre sima ÉS HD skined is).</p>
 
-          <div class="content-grid">
-            <div class="card">
-              <div class="skin-layout">
-                <div class="skin-upload-col">
-                  <input type="file" id="skinFileInput" accept=".png,image/png" hidden />
-                  <div class="skin-drop" id="skinDrop">Húzd ide a .png skinedet, vagy kattints a tallózáshoz</div>
-                  <div class="skin-model-toggle">
-                    <button class="pill active" data-model="classic">Klasszikus</button>
-                    <button class="pill" data-model="slim">Vékony (slim)</button>
-                  </div>
-                  <button type="button" class="btn-outline" id="skinResetBtn">Alapértelmezett skin visszaállítása</button>
-                  <p class="skin-status" id="skinStatus"></p>
+          <div class="content-grid skin-studio">
+            <div>
+            <div class="card skin-card">
+              <div class="card-title">Skined</div>
+              <div class="skin-upload-col">
+                <input type="file" id="skinFileInput" accept=".png,image/png" hidden />
+                <div class="skin-drop" id="skinDrop">Húzd ide a .png skinedet, vagy kattints a tallózáshoz</div>
+                <div class="skin-model-toggle">
+                  <button class="pill active" data-model="classic">Klasszikus</button>
+                  <button class="pill" data-model="slim">Vékony (slim)</button>
                 </div>
-                <div class="skin-preview-col">
-                  <canvas id="skinPreview3d" width="220" height="280"></canvas>
-                  <p class="skin-preview-hint">Húzással forgatható</p>
-                </div>
+                <button type="button" class="btn-outline" id="skinResetBtn">Alapértelmezett skin visszaállítása</button>
+                <p class="skin-status" id="skinStatus"></p>
               </div>
             </div>
 
@@ -747,6 +755,17 @@
                 <p class="skin-status" id="capeStatus"></p>
               </div>
             </div>
+            </div>
+
+            <aside class="page-aside">
+              <div class="card skin-preview-card">
+                <div class="card-title">Előnézet</div>
+                <div class="skin-preview-col">
+                  <canvas id="skinPreview3d" width="220" height="280"></canvas>
+                  <p class="skin-preview-hint">Húzással forgatható</p>
+                </div>
+              </div>
+            </aside>
           </div>
 
           <div class="card default-media-card hidden" id="defaultMediaCard">
@@ -947,7 +966,16 @@
 
           <div class="content-grid">
             <div id="sanctionPkgWrap"></div>
-            <div class="side-rail" data-side-rail="sanction"></div>
+            <aside class="page-aside" data-help>
+              <div class="info-box">
+                <div class="info-box-title">Tudnivalók</div>
+                <ul class="info-list">
+                  <li>A vásárlás után pár másodpercen belül érvényes a játékban.</li>
+                  <li>Némítást és kitiltást is lerövidíthetsz.</li>
+                  <li>A kitiltás teljes feloldását ticketben lehet kérni.</li>
+                </ul>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -970,6 +998,7 @@
           <div class="content-grid casino-layout">
             <div>
               <div class="card casino-machine-card">
+                <svg class="slot-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="slotBlur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 3.2" /></filter></svg>
                 <div class="slot-machine">
                   <div class="slot-machine-top">
                     <span class="slot-machine-star">★</span>
@@ -1028,8 +1057,7 @@
 
         <section class="view" data-view="players">
           <div class="card player-search-panel">
-            <h1 class="player-search-title">Játékosok <span class="text-accent">keresése</span></h1>
-            <label class="player-search-label">Játékosnév</label>
+            <label class="player-search-label" for="playerSearchInput">Játékosnév</label>
             <div class="player-search-row">
               <div class="player-search-field">
                 <input type="text" id="playerSearchInput" placeholder="Játékosnév" />
@@ -1050,8 +1078,7 @@
           <h1 class="page-title">Biztonság</h1>
           <p class="page-note">Kétlépcsős azonosítás (2FA) - bejelentkezéskor a jelszó mellett egy hitelesítő alkalmazásban (pl. Google Authenticator, Authy) megjelenő kódot is be kell majd írnod. A biztonsági kód egy ettől független, általad választott 4 vagy 6 jegyű PIN, amit szintén minden bejelentkezéskor be kell majd írnod - a kettő egyszerre, külön-külön, vagy egyik se is bekapcsolható.</p>
 
-          <div class="content-grid">
-            <div>
+          <div class="settings-grid">
               <div class="card redeem-result error hidden" id="securityWeakWarning" style="display:flex; align-items:center; gap:10px;">
                 <span style="font-size:1.4em; line-height:1;">⚠️</span>
                 <span>A fiókod jelenleg NINCS extra védelemmel ellátva - se a kétlépcsős azonosítás, se a biztonsági kód nincs bekapcsolva. Ha valaki megszerzi a jelszavadat, azonnal hozzáférhet a fiókodhoz. Javasoljuk, hogy kapcsold be legalább az egyiket lentebb.</span>
@@ -1154,8 +1181,6 @@
                 </label>
                 <p class="redeem-result" id="newsletterResult"></p>
               </div>
-            </div>
-            <div class="side-rail" data-side-rail="security"></div>
           </div>
         </section>
 
@@ -2734,11 +2759,8 @@
           <h1 class="page-title">Gyakori <span class="text-accent">kérdések</span></h1>
           <p class="page-note">Itt találod a leggyakoribb kérdéseket a fiókodról, a vásárlásról és a szerverről. Ha nem találod a választ, keress minket a Discordon.</p>
 
-          <div class="faq-search-wrap">
-            <label class="sr-only" for="faqSearch">Keresés a kérdések közt</label>
-            <input type="search" id="faqSearch" class="gift-modal-input" placeholder="Keresés a kérdések közt..." autocomplete="off" />
-          </div>
-
+          <div class="content-grid faq-layout">
+          <div class="faq-main">
           <div class="faq-list" id="faqList">
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
@@ -2841,6 +2863,15 @@
             </div>
           </div>
           <p class="faq-empty" id="faqEmpty" hidden>Erre a keresésre nincs találat. Próbálj más kifejezést, vagy keress minket a Discordon.</p>
+          </div>
+
+          <aside class="page-aside" data-help>
+            <div class="faq-search-wrap">
+              <label class="faq-search-label" for="faqSearch">Keresés a kérdések közt</label>
+              <input type="search" id="faqSearch" class="gift-modal-input" placeholder="Pl. jelszó, PP, skin..." autocomplete="off" />
+            </div>
+          </aside>
+          </div>
         </section>
 
         <section class="view" data-view="legal">
@@ -3116,6 +3147,80 @@
     </div>
   </div>
 
+  <div class="modal-overlay hidden" id="lookModal" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
+    <div class="modal-card look-card">
+      <div class="look-head">
+        <h3 id="lookTitle">Megjelenés</h3>
+        <button type="button" class="look-x" data-look-close aria-label="Bezárás">&times;</button>
+      </div>
+      <p class="look-lead">Szabd a Centert a saját ízlésedre. Minden azonnal látszik, és ezen az eszközön megmarad.</p>
+
+      <section class="look-row">
+        <div class="look-label"><b>Lekerekítés</b><span id="lookRoundValue">Kerek</span></div>
+        <input type="range" id="lookRound" min="0" max="160" step="5" value="100" aria-label="Lekerekítés mértéke" />
+        <div class="look-presets" role="group" aria-label="Lekerekítés előbeállításai">
+          <button type="button" data-round="0"><i class="lp-shape" style="--lp: 0" aria-hidden="true"></i>Szögletes</button>
+          <button type="button" data-round="40"><i class="lp-shape" style="--lp: .4" aria-hidden="true"></i>Enyhe</button>
+          <button type="button" data-round="100"><i class="lp-shape" style="--lp: 1" aria-hidden="true"></i>Kerek</button>
+          <button type="button" data-round="160"><i class="lp-shape" style="--lp: 1.6" aria-hidden="true"></i>Nagyon kerek</button>
+        </div>
+      </section>
+
+      <section class="look-row">
+        <div class="look-label"><b>Betűtípus</b><span>A szövegek és a címek betűi</span></div>
+        <div class="look-seg look-fonts" role="radiogroup" aria-label="Betűtípus" data-look="font">
+          <button type="button" role="radio" data-value="poppins"><b class="lf-aa lf-poppins" aria-hidden="true">Aa</b>Modern</button>
+          <button type="button" role="radio" data-value="system"><b class="lf-aa lf-system" aria-hidden="true">Aa</b>Letisztult</button>
+          <button type="button" role="radio" data-value="serif"><b class="lf-aa lf-serif" aria-hidden="true">Aa</b>Klasszikus</button>
+          <button type="button" role="radio" data-value="pixel"><b class="lf-aa lf-pixel" aria-hidden="true">Aa</b>Pixeles</button>
+        </div>
+      </section>
+
+      <section class="look-row">
+        <div class="look-label"><b>Ablakok színe</b><span id="lookWinValue">A téma színe</span></div>
+        <div class="look-swatches" role="radiogroup" aria-label="Ablakok színe">
+          <button type="button" role="radio" class="look-swatch is-theme" data-win="theme" title="A téma színe" aria-label="A téma színe"><i class="lsw-dot" aria-hidden="true"></i></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#717171" title="Szürke" aria-label="Szürke"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#000000" title="Fekete" aria-label="Fekete"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#26437a" title="Kék" aria-label="Kék"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#004f60" title="Óceán" aria-label="Óceán"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#20512d" title="Zöld" aria-label="Zöld"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#52356f" title="Lila" aria-label="Lila"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#712a33" title="Bordó" aria-label="Bordó"></button>
+          <button type="button" role="radio" class="look-swatch" data-win="#603b1a" title="Barna" aria-label="Barna"></button>
+          <label class="look-swatch is-custom" title="Saját szín"><input type="color" id="lookWinCustom" value="#3a4a6b" aria-label="Saját ablakszín" /></label>
+        </div>
+      </section>
+
+      <section class="look-row">
+        <div class="look-label"><b>Üveghatás</b><span>Mennyire látszik át a háttér a lapokon</span></div>
+        <div class="look-seg" role="radiogroup" aria-label="Üveghatás" data-look="glass">
+          <button type="button" role="radio" data-value="clear">Áttetsző</button>
+          <button type="button" role="radio" data-value="soft">Mérsékelt</button>
+          <button type="button" role="radio" data-value="solid">Tömör</button>
+        </div>
+      </section>
+
+      <section class="look-row">
+        <div class="look-label"><b>Mozgások</b><span>Beúszások, fénycsíkok, lebegés</span></div>
+        <div class="look-seg" role="radiogroup" aria-label="Mozgások" data-look="motion">
+          <button type="button" role="radio" data-value="full">Teljes</button>
+          <button type="button" role="radio" data-value="reduced">Visszafogott</button>
+        </div>
+      </section>
+
+      <section class="look-row look-row-inline">
+        <div class="look-label"><b>Háttérfények</b><span>A színes fényfoltok a háttérben</span></div>
+        <label class="switch"><input type="checkbox" id="lookOrbs" aria-label="Háttérfények" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="lookReset">Alaphelyzet</button>
+        <button type="button" class="btn-glow" data-look-close>Kész</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay hidden" id="forgotPasswordModal">
     <div class="modal-card">
       <h3>Elfelejtett jelszó</h3>
@@ -3369,15 +3474,11 @@
   </div>
 
   <script src="skin3d.js?v=20261014a" defer></script>
-  <script src="app.js?v=20261115a" defer></script>
+  <script src="app.js?v=20261128f" defer></script>
   <script src="media-calendar.js?v=20261101b" defer></script>
   <script src="bundles.js?v=20261103a" defer></script>
   <script src="staff-tasks.js?v=20261110a" defer></script>
-  <script src="ui.js?v=20261014a" defer></script>
-  <script src="pixel-icons.js?v=20261114a" defer></script>
-  <script src="world.js?v=20261110a" defer></script>
-  <script src="design.js?v=20261114a" defer></script>
-  <script src="quest.js?v=20261106b" defer></script>
-  <script src="season-fx.js?v=20261014a" defer></script>
+  <script src="ui.js?v=20261123a" defer></script>
+  <script src="shell.js?v=20261129b" defer></script>
 </body>
 </html>
