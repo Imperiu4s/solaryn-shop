@@ -3009,8 +3009,8 @@ table tbody tr:hover td { background: color-mix(in srgb, var(--win-2) 60%, trans
    A keret 2 px-szel kilóg minden doboz köré, ezért a rések itt 4 px-szel nagyobbak annál, amit látni akarunk. */
 /* Szakaszok egymás alatt: az oldal fő blokkjai és az oszlopokon belüli lapok. */
 .app-content > .view > :not(.page-head, .page-lead, .page-note) + :not(.page-lead, .page-note),
-.content-grid > :not(.side-rail-col) > * + * { margin-top: var(--gap-section); }
-.content-grid > :not(.side-rail-col) > .hidden:first-child + * { margin-top: 0; }
+.content-grid:not(.home-grid) > :not(.side-rail-col) > * + * { margin-top: var(--gap-section); }
+.content-grid:not(.home-grid) > :not(.side-rail-col) > .hidden:first-child + * { margin-top: 0; }
 .app-content > .view > .page-head + :not(.page-lead, .page-note) { margin-top: 22px; }
 .richtext-toolbar { margin-bottom: 10px; }
 :where(.card) { margin-bottom: var(--gap-section); }
@@ -3190,8 +3190,47 @@ body::after { right: -22vmax; bottom: -28vmax; background: radial-gradient(close
 .pkg-icon, .stat-badge-icon, .quick-ico, .help-card-ico, .shop-toast-icon, .redeem-icon, .cookie-banner-icon { border-radius: var(--r-sm); }
 table th { background: color-mix(in srgb, var(--text) 4%, transparent); border-bottom: 1px solid var(--glass-line); }
 table td, .ledger-table td { border-bottom: 1px solid var(--glass-line); }
-.home-stat-row { gap: 1px; background: var(--glass-line); }
-.home-stat-row .stat-badge, .home-stat-row .wallet-highlight-card { background: var(--glass); box-shadow: none; border-radius: 0; }
+/* Főoldal statisztika sáv: egyetlen üveglap, a cellák között nincs rés. (A rések eddig átlátszottak, és mivel belül
+   2 px-esek, kívül 1 px-esek voltak, egyre kisebb lyukaknak tűntek.) Az értékek között halvány, rövid választóvonal van. */
+.home-stat-row, .home-stat-row .stat-badge-grid { gap: 0; }
+.home-stat-row { background: var(--glass); }
+.home-stat-row .stat-badge, .home-stat-row .wallet-highlight-card { position: relative; background: none; box-shadow: none; border-radius: 0; }
+@media (min-width: 1101px) {
+  .home-stat-row .stat-badge::after {
+    content: ""; position: absolute; top: 24%; bottom: 24%; right: 0; width: 1px; pointer-events: none;
+    background: linear-gradient(transparent, var(--glass-line-2), transparent);
+  }
+}
+@media (max-width: 1100px) {
+  .home-stat-row .wallet-highlight-card::before {
+    content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--glass-line-2), transparent);
+  }
+}
+
+/* Főoldal: felül a hír, mellette a heti online idő és a Discord. A két oszlop alja egy vonalban van (a rövidebb oldal
+   lapja megnyúlik), így nincs lyuk alattuk. Alattuk teljes szélességben a Barátaid és a Havi statisztikád. */
+.home-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-section) 24px; align-items: stretch; }
+.home-grid > .card { margin: 0; }
+.home-grid > #homeNewsCard { grid-column: 1; grid-row: 1; }
+.home-grid > .home-side-col { grid-column: 2; grid-row: 1; }
+.home-grid > :is(#homeFriendsCard, #homeStaffStatsCard) { grid-column: 1 / -1; }
+.home-side-col > .discord-card { flex: 1 1 auto; display: flex; flex-direction: column; }
+.home-side-col > .discord-card > .discord-card-body { flex: 1 1 auto; }
+.home-side-col .discord-card-body > .btn-discord { margin-top: auto; }
+/* Hír nélkül a heti online idő és a Discord egymás mellett tölti ki a felső sort. */
+.home-grid:has(> #homeNewsCard.hidden) > .home-side-col {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch;
+}
+/* A barátok kártyái a teljes szélességben (kb. négy egy sorban). */
+#homeFriendsGrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 1100px) {
+  /* Egy oszlop, a régi sorrendben: hír, barátok, havi statisztika, heti online idő, Discord. */
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-grid > #homeNewsCard, .home-grid > .home-side-col { grid-column: 1; grid-row: auto; }
+  .home-grid > .home-side-col { order: 1; }
+  .home-grid:has(> #homeNewsCard.hidden) > .home-side-col { display: flex; }
+}
 .info-list li::before { border-radius: var(--r-circle); }
 
 /* ---- Betűk ---- */

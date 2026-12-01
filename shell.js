@@ -93,7 +93,7 @@
   const STAGGER = ['.home-quick', '#statBadgeGrid', '#coinPkgGrid', '#bundleShelf', '#playerResult', '#homeFriendsGrid', '#defaultMediaGrid',
     '#casinoPrizeGrid', '#casinoStatGrid', '.fact-strip', '.how-it-works', '#faqList', '.settings-grid', '#rankGrid', '#sanctionPkgWrap',
     '#cosmeticsShopWrap', '#cosmeticsOwnedWrap', '#marketListingsWrap', '#marketMineWrap', '#seasonalThemesAdminList', '#staffStatsGrid',
-    '#analyticsSummary', '#regStats', '#nameRulesStats', '.page-aside', '.home-grid > .side-rail-col', '.home-grid > div:first-child'];
+    '#analyticsSummary', '#regStats', '#nameRulesStats', '.page-aside', '.home-grid'];
 
   const HELP_HTML = `
     <div class="help-card">

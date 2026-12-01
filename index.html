@@ -37,7 +37,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin />
 
   <script src="theme.js?v=20261129b"></script>
-  <link rel="stylesheet" href="center.css?v=20261129e" />
+  <link rel="stylesheet" href="center.css?v=20261202a" />
 
   <script type="application/ld+json">
   {
@@ -438,52 +438,12 @@
           </nav>
 
           <div class="content-grid home-grid">
-            <div>
-              <div class="card news-card hidden" id="homeNewsCard">
-                <div class="card-title">Legfrissebb hír</div>
-                <img class="news-card-image hidden" id="homeNewsImage" alt="" loading="lazy" decoding="async" />
-                <div class="news-card-title" id="homeNewsTitle"></div>
-                <div class="news-card-meta" id="homeNewsMeta"></div>
-                <p class="news-card-content" id="homeNewsContent"></p>
-              </div>
-
-              <div class="card" id="homeFriendsCard">
-                <div class="card-title">Barátaid</div>
-                <div id="homeFriendsGrid" class="player-result-grid"></div>
-                <p class="player-result-note hidden" id="homeFriendsEmpty">Még nincs egyetlen barátod sem - a szerveren a /fr add &lt;név&gt; paranccsal küldhetsz barátkérelmet.</p>
-              </div>
-
-              <div class="card staff-stats-card hidden" id="homeStaffStatsCard">
-                <div class="card-title">Havi statisztikád <span class="staff-stats-rank" id="homeStaffStatsRank"></span></div>
-                <p class="staff-stats-note" id="homeStaffStatsMonth"></p>
-                <div class="staff-stats-grid">
-                  <div class="staff-stat">
-                    <div class="staff-stat-value" id="homeStaffStatPlaytime">0ó</div>
-                    <div class="staff-stat-label">Játékidőd</div>
-                  </div>
-                  <div class="staff-stat">
-                    <div class="staff-stat-value" id="homeStaffStatMutes">0</div>
-                    <div class="staff-stat-label">Némításaid</div>
-                  </div>
-                  <div class="staff-stat">
-                    <div class="staff-stat-value" id="homeStaffStatBans">0</div>
-                    <div class="staff-stat-label">Kitiltásaid</div>
-                  </div>
-                  <div class="staff-stat">
-                    <div class="staff-stat-value" id="homeStaffStatTickets">0</div>
-                    <div class="staff-stat-label">Lezárt ticketjeid</div>
-                  </div>
-                </div>
-                <div class="staff-points-strip" id="homeStaffPoints">
-                  <div class="staff-points-main">
-                    <span class="staff-points-label">Pontjaid ebben a hónapban</span>
-                    <span class="staff-points-value" id="homeStaffPointsValue">0</span>
-                  </div>
-                  <div class="staff-points-side">
-                    <span class="staff-points-prev" id="homeStaffPointsPrev"></span>
-                  </div>
-                </div>
-              </div>
+            <div class="card news-card hidden" id="homeNewsCard">
+              <div class="card-title">Legfrissebb hír</div>
+              <img class="news-card-image hidden" id="homeNewsImage" alt="" loading="lazy" decoding="async" />
+              <div class="news-card-title" id="homeNewsTitle"></div>
+              <div class="news-card-meta" id="homeNewsMeta"></div>
+              <p class="news-card-content" id="homeNewsContent"></p>
             </div>
 
             <div class="side-rail-col home-side-col">
@@ -524,6 +484,44 @@
                 <a href="https://dc.solaryn.hu" target="_blank" rel="noopener noreferrer" class="btn-discord">Csatlakozás</a>
               </div>
             </div>
+            </div>
+
+            <div class="card" id="homeFriendsCard">
+              <div class="card-title">Barátaid</div>
+              <div id="homeFriendsGrid" class="player-result-grid"></div>
+              <p class="player-result-note hidden" id="homeFriendsEmpty">Még nincs egyetlen barátod sem - a szerveren a /fr add &lt;név&gt; paranccsal küldhetsz barátkérelmet.</p>
+            </div>
+
+            <div class="card staff-stats-card hidden" id="homeStaffStatsCard">
+              <div class="card-title">Havi statisztikád <span class="staff-stats-rank" id="homeStaffStatsRank"></span></div>
+              <p class="staff-stats-note" id="homeStaffStatsMonth"></p>
+              <div class="staff-stats-grid">
+                <div class="staff-stat">
+                  <div class="staff-stat-value" id="homeStaffStatPlaytime">0ó</div>
+                  <div class="staff-stat-label">Játékidőd</div>
+                </div>
+                <div class="staff-stat">
+                  <div class="staff-stat-value" id="homeStaffStatMutes">0</div>
+                  <div class="staff-stat-label">Némításaid</div>
+                </div>
+                <div class="staff-stat">
+                  <div class="staff-stat-value" id="homeStaffStatBans">0</div>
+                  <div class="staff-stat-label">Kitiltásaid</div>
+                </div>
+                <div class="staff-stat">
+                  <div class="staff-stat-value" id="homeStaffStatTickets">0</div>
+                  <div class="staff-stat-label">Lezárt ticketjeid</div>
+                </div>
+              </div>
+              <div class="staff-points-strip" id="homeStaffPoints">
+                <div class="staff-points-main">
+                  <span class="staff-points-label">Pontjaid ebben a hónapban</span>
+                  <span class="staff-points-value" id="homeStaffPointsValue">0</span>
+                </div>
+                <div class="staff-points-side">
+                  <span class="staff-points-prev" id="homeStaffPointsPrev"></span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -3479,6 +3477,6 @@
   <script src="bundles.js?v=20261103a" defer></script>
   <script src="staff-tasks.js?v=20261110a" defer></script>
   <script src="ui.js?v=20261123a" defer></script>
-  <script src="shell.js?v=20261129b" defer></script>
+  <script src="shell.js?v=20261202a" defer></script>
 </body>
 </html>
