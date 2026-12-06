@@ -1213,10 +1213,11 @@ const CASINO_PRIZE_ICONS = {
   pp: '<img src="assets/pp-coin.svg" alt="PP" />',
   spin: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>',
   jackpot: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 6.6L21 9l-5 4.6L17.4 21 12 17.3 6.6 21 8 13.6 3 9l6.6-.4z"/></svg>',
+  cosmetic: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5c0-4.4 3.1-8 7-8s7 3.6 7 8z"/><path fill="currentColor" opacity=".6" d="M3 16.5h18v2.2H3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 7.5V4.5M10.3 4.5h3.4"/></svg>',
   none: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 7l10 10M17 7L7 17"/></svg>'
 };
 // A tekercseken pörgő ikonok (a "nincs nyeremény" nem kerül rájuk).
-const CASINO_ICON_KEYS = ['glow', 'antiqueue', 'enderchest', 'autopickup', 'battlepass', 'afk', 'rank', 'pp', 'spin', 'jackpot'];
+const CASINO_ICON_KEYS = ['glow', 'antiqueue', 'enderchest', 'autopickup', 'battlepass', 'afk', 'rank', 'pp', 'spin', 'jackpot', 'cosmetic'];
 const CASINO_TIER_ORDER = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
 const CASINO_TIER_LABELS = { none: 'Nincs nyeremény', common: 'Gyakori', uncommon: 'Nem gyakori', rare: 'Ritka', epic: 'Epikus', legendary: 'Legendás' };
 
@@ -1376,6 +1377,7 @@ async function loadCasinoPrizes() {
           <span class="casino-prize-chance">${casinoPct(p.chancePercent, 2)}%</span>
         </div>
         ${p.server ? `<div class="casino-prize-server">${escapeHtml(p.server)}</div>` : ''}
+        ${Array.isArray(p.pool) && p.pool.length ? `<div class="casino-prize-pool" title="${escapeHtml(p.pool.join(', '))}">${p.pool.length === 1 ? escapeHtml(p.pool[0]) : `${p.pool.length} kiegészítő közül: ${escapeHtml(p.pool.slice(0, 3).join(', '))}${p.pool.length > 3 ? '...' : ''}`}</div>` : ''}
       </div>
     `).join('');
   } catch {
@@ -1572,7 +1574,8 @@ async function spinCasino() {
     $('.slot-machine')?.classList.add('is-jackpot');
     const where = data.prizeKind === 'pp' ? 'Jóváírtuk az egyenlegeden.'
       : data.prizeKind === 'spin' ? 'Már pörgethetsz is vele.'
-        : 'A játékszerver pár másodpercen belül kiosztja.';
+        : data.prizeKind === 'cosmetic' ? 'Megtalálod a Kiegészítők között, és már fel is veheted.'
+          : 'A játékszerver pár másodpercen belül kiosztja.';
     resultEl.innerHTML = `<span class="casino-result-tier tier-${escapeHtml(data.prizeTier)}">${escapeHtml(data.prizeTierLabel || '')}${data.pityTriggered ? ' - garantált' : ''}</span><b>${escapeHtml(data.prizeName)}</b><small>${where}</small>`;
     resultEl.className = 'casino-result win tier-' + data.prizeTier;
     if (typeof data.ppBalance === 'number') applyPpBalance(data.ppBalance);
@@ -2290,6 +2293,7 @@ function switchView(view) {
   if (view === 'coupons') { resetCouponForm(); loadCouponsAdmin(); }
   if (view === 'creatorCodes') { resetCreatorCodeForm(); loadCreatorCodesAdmin(); }
   if (view === 'casino') loadCasino();
+  if (view === 'casinoAdmin' && typeof loadCasinoAdmin === 'function') loadCasinoAdmin();
   if (view === 'cosmetics') loadMyCosmetics();
   if (view === 'market') loadMarket();
   if (view === 'trades') loadTrades();
@@ -7444,6 +7448,114 @@ function showTermsPrompt() {
 })();
 
 $$('.view[data-view="legal"] .legal-tab').forEach((t) => t.addEventListener('click', () => setLegalTab(t.dataset.legal)));
+
+// Játékszabályzat: fejezetek, pontra ugrás és keresés (a solaryn.hu/szabalyzat mintájára).
+function setRulesTab(key, scroll) {
+  const panel = document.querySelector(`#rulesPage .rules-panel[data-rules-panel="${CSS.escape(key)}"]`);
+  if (!panel) return false;
+  $$('#rulesPage .rules-tab').forEach((t) => {
+    const on = t.dataset.rulesTab === key;
+    t.classList.toggle('active', on);
+    if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    if (on && t.parentElement.scrollWidth > t.parentElement.clientWidth) {
+      t.parentElement.scrollLeft = Math.max(0, t.offsetLeft - (t.parentElement.clientWidth - t.offsetWidth) / 2);
+    }
+  });
+  $$('#rulesPage .rules-panel').forEach((p) => p.classList.toggle('active', p === panel));
+  if (scroll) {
+    const card = $('#rulesCard');
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  return true;
+}
+
+function openRulesPoint(n) {
+  const li = document.querySelector(`#rulesPage .rules-list li[data-n="${CSS.escape(n)}"]`);
+  if (!li) return;
+  const search = $('#rulesSearch');
+  if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+  setRulesTab(li.closest('.rules-panel').dataset.rulesPanel, false);
+  li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  li.classList.remove('rule-flash');
+  void li.offsetWidth;
+  li.classList.add('rule-flash');
+}
+
+function openRules(target) {
+  if (!$('#rulesPage')) return;
+  // Belépés előtt (pl. a jogi ablakból) a Center nézetei nem látszanak: ilyenkor a solaryn.hu szabályzata nyílik meg.
+  if ($('#appScreen').classList.contains('hidden')) {
+    window.open('https://www.solaryn.hu/szabalyzat/', '_blank', 'noopener');
+    return;
+  }
+  if (!$('#legalModal').classList.contains('hidden')) closeLegalModal();
+  switchView('rules');
+  if (!target) return;
+  if (/^\d+\.\d+$/.test(target)) openRulesPoint(target);
+  else setRulesTab(target, false);
+}
+
+(function initRules() {
+  const page = $('#rulesPage');
+  if (!page) return;
+  $$('.rules-tab', page).forEach((t) => t.addEventListener('click', () => setRulesTab(t.dataset.rulesTab, true)));
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-rules-goto], [data-rules-point]');
+    if (!link) return;
+    e.preventDefault();
+    if (link.dataset.rulesPoint) openRules(link.dataset.rulesPoint);
+    else openRules(link.dataset.rulesGoto);
+  });
+
+  const input = $('#rulesSearch');
+  const count = $('#rulesSearchCount');
+  if (!input) return;
+  const panels = $$('.rules-panel', page);
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const blockSelector = '.rules-list, .rules-steps, .rules-table-wrap';
+  const items = $$('.rules-list > li, .rules-steps > li, .rules-table tbody tr', page).map((el) => ({ el, text: norm(el.textContent) }));
+
+  function reset() {
+    page.classList.remove('searching', 'no-results');
+    $$('.rule-hidden, .rule-hit, .no-hits', page).forEach((el) => el.classList.remove('rule-hidden', 'rule-hit', 'no-hits'));
+    count.textContent = '';
+  }
+
+  function run() {
+    const terms = norm(input.value.trim()).split(/\s+/).filter(Boolean);
+    reset();
+    if (!terms.length) return;
+    page.classList.add('searching');
+    let total = 0;
+    items.forEach(({ el, text }) => {
+      const hit = terms.every((t) => text.includes(t));
+      el.classList.toggle('rule-hit', hit);
+      el.classList.toggle('rule-hidden', !hit);
+      if (hit) total++;
+    });
+    panels.forEach((panel) => {
+      let panelHits = 0;
+      let heading = null;
+      let headingHits = 0;
+      const closeHeading = () => { if (heading) heading.classList.toggle('rule-hidden', headingHits === 0); };
+      Array.from(panel.children).forEach((child) => {
+        if (child.tagName === 'H3') return;
+        if (child.tagName === 'H4') { closeHeading(); heading = child; headingHits = 0; return; }
+        const hits = child.matches(blockSelector) ? child.querySelectorAll('.rule-hit').length : 0;
+        child.classList.toggle('rule-hidden', hits === 0);
+        headingHits += hits;
+        panelHits += hits;
+      });
+      closeHeading();
+      panel.classList.toggle('no-hits', panelHits === 0);
+    });
+    page.classList.toggle('no-results', total === 0);
+    count.textContent = total + ' találat';
+  }
+
+  input.addEventListener('input', run);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { input.value = ''; run(); } });
+})();
 $$('[data-legal-link]').forEach((a) => {
   a.addEventListener('click', (e) => {
     e.preventDefault();

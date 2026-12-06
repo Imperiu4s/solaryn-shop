@@ -32,7 +32,8 @@
     cosmetics: 'A kiegészítők a SolarClientben látszanak, texture pack nélkül. Helyenként egyet viselhetsz.',
     sanction: 'Lerövidítheted az aktív némításod vagy kitiltásod idejét. A teljes feloldást ticketben kérheted.',
     security: 'Kétlépcsős azonosítás és biztonsági kód. Bekapcsolhatod egyszerre mindkettőt, vagy csak az egyiket.',
-    faq: 'A leggyakoribb kérdések. Ha nem találod a választ, írj nekünk Discordon.'
+    faq: 'A leggyakoribb kérdések. Ha nem találod a választ, írj nekünk Discordon.',
+    rules: 'Mindenkire vonatkozik a szerveren, a SolarClientben és a Discordon. Kérdésnél hivatkozz a pont számára (pl. 1.14). Utolsó módosítás: 2026.12.06.'
   };
 
   // Oldalikonok (24x24, vonalas). Ami nincs itt, az a menüsáv ikonját kapja.
@@ -65,17 +66,18 @@
     tasks: '<path d="M4 6l2 2 3-3M11 7h9M4 13l2 2 3-3M11 14h9M11 20h9"/>',
     lock: '<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/>',
     tag: '<path d="M3 12V3h9l9 9-9 9zM7.5 7.5h.01"/>',
-    badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>'
+    badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    scale: '<path d="M12 3v17M7 20h10M4.5 7h15"/><path d="M4.5 7 2 13a3 3 0 0 0 5 0zM19.5 7 17 13a3 3 0 0 0 5 0z"/>'
   };
   const VIEW_ICON = {
     home: 'home', coin: 'bag', wallet: 'wallet', transfer: 'transfer', redeem: 'gift', ledger: 'list', ranks: 'crown',
     skin: 'shirt', cosmetics: 'star', market: 'shop', trades: 'swap', sanction: 'hourglass', players: 'search',
-    casino: 'dice', staffApply: 'clipboard', mediaCalendar: 'calendar', security: 'shield', faq: 'help', legal: 'doc',
+    casino: 'dice', staffApply: 'clipboard', mediaCalendar: 'calendar', security: 'shield', faq: 'help', rules: 'scale', legal: 'doc',
     playerProfile: 'person', deviceDetail: 'monitor', revenue: 'chart', revenueDetail: 'chart', analytics: 'chart',
     staffStats: 'chart', purchaseLogs: 'list', staffActionLogs: 'list', newsAdmin: 'megaphone', permissions: 'key',
     staffTasks: 'tasks', shopLock: 'lock', discounts: 'tag', coupons: 'tag', creatorCodes: 'tag', badges: 'badge',
     registeredPlayers: 'person', paymentsAdmin: 'wallet', bundlesAdmin: 'bag', cosmeticsAdmin: 'star', mobsAdmin: 'star',
-    defaultMediaAdmin: 'shirt', nameRules: 'doc', rankPerksAdmin: 'crown', staffAppsAdmin: 'clipboard', seasonalThemesAdmin: 'calendar'
+    defaultMediaAdmin: 'shirt', nameRules: 'doc', rankPerksAdmin: 'crown', staffAppsAdmin: 'clipboard', seasonalThemesAdmin: 'calendar', casinoAdmin: 'dice'
   };
   const iconSvg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.admin}</svg>`;
 
