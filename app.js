@@ -31,7 +31,112 @@ function initPasswordToggles(root) {
 }
 initPasswordToggles();
 
-// A lebegő buborékok (részecske-vászon) az új dizájnból kikerültek.
+(function initParticles() {
+  const canvas = $('#particleCanvas');
+  if (getComputedStyle(canvas).display === 'none') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+  const ctx = canvas.getContext('2d');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+  }
+  let resizePending = false;
+  window.addEventListener('resize', () => {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => { resizePending = false; resize(); });
+  });
+  resize();
+
+  const SPRITE = 128;
+  const sprites = [];
+  function buildSprites() {
+    const css = getComputedStyle(document.documentElement);
+    const colors = [css.getPropertyValue('--gold').trim() || '#ffc42e', css.getPropertyValue('--orange').trim() || '#ff7a3d', '#ffffff'];
+    sprites.length = 0;
+    for (const color of colors) {
+      const c = document.createElement('canvas');
+      c.width = c.height = SPRITE;
+      const g = c.getContext('2d');
+      const r = SPRITE / 2;
+
+      const body = g.createRadialGradient(r, r, 0, r, r, r);
+      body.addColorStop(0, 'rgba(255,255,255,0.02)');
+      body.addColorStop(0.7, 'rgba(255,255,255,0.04)');
+      body.addColorStop(0.92, color);
+      body.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = 0.45;
+      g.fillStyle = body;
+      g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.fill();
+
+      const rim = g.createLinearGradient(0, 0, SPRITE, SPRITE);
+      rim.addColorStop(0, 'rgba(255,255,255,0.95)');
+      rim.addColorStop(0.45, color);
+      rim.addColorStop(1, 'rgba(255,255,255,0.05)');
+      g.globalAlpha = 0.6;
+      g.strokeStyle = rim;
+      g.lineWidth = SPRITE * 0.022;
+      g.beginPath(); g.arc(r, r, r * 0.95, 0, Math.PI * 2); g.stroke();
+
+      const shine = g.createRadialGradient(r * 0.62, r * 0.55, 0, r * 0.62, r * 0.55, r * 0.3);
+      shine.addColorStop(0, 'rgba(255,255,255,0.95)');
+      shine.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = 0.75;
+      g.fillStyle = shine;
+      g.beginPath(); g.arc(r * 0.62, r * 0.55, r * 0.3, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 0.35;
+      g.strokeStyle = 'rgba(255,255,255,0.9)';
+      g.lineWidth = SPRITE * 0.018;
+      g.lineCap = 'round';
+      g.beginPath(); g.arc(r, r, r * 0.74, Math.PI * 0.15, Math.PI * 0.42); g.stroke();
+      sprites.push(c);
+    }
+  }
+  buildSprites();
+  new MutationObserver(buildSprites).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function spawn(initial) {
+    const small = Math.random() < 0.72;
+    const r = small ? 3 + Math.random() * 7 : 12 + Math.random() * 26;
+    return {
+      x: Math.random() * window.innerWidth,
+      y: initial ? Math.random() * window.innerHeight : window.innerHeight + r + Math.random() * 60,
+      r,
+      speed: (small ? 0.22 : 0.12) + Math.random() * 0.35,
+      wobble: 0.4 + Math.random() * 1.2,
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.004 + Math.random() * 0.008,
+      alpha: small ? 0.35 + Math.random() * 0.35 : 0.14 + Math.random() * 0.2,
+      sprite: Math.random() < 0.55 ? 0 : (Math.random() < 0.6 ? 1 : 2)
+    };
+  }
+  const COUNT = window.innerWidth < 700 ? 16 : 30;
+  const bubbles = Array.from({ length: COUNT }, () => spawn(true));
+
+  let frame = 0;
+  function tick() {
+    frame++;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const b of bubbles) {
+      b.y -= b.speed;
+      const x = b.x + Math.sin(frame * b.freq + b.phase) * b.wobble * 8;
+      if (b.y < -b.r * 2) Object.assign(b, spawn(false));
+      const fadeTop = Math.min(1, b.y / 160);
+      ctx.globalAlpha = b.alpha * Math.max(0, fadeTop);
+      ctx.drawImage(sprites[b.sprite] || sprites[0], x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 
 let accounts = [];
 let activeUsername = '';
@@ -1213,11 +1318,10 @@ const CASINO_PRIZE_ICONS = {
   pp: '<img src="assets/pp-coin.svg" alt="PP" />',
   spin: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>',
   jackpot: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 6.6L21 9l-5 4.6L17.4 21 12 17.3 6.6 21 8 13.6 3 9l6.6-.4z"/></svg>',
-  cosmetic: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 15.5c0-4.4 3.1-8 7-8s7 3.6 7 8z"/><path fill="currentColor" opacity=".6" d="M3 16.5h18v2.2H3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 7.5V4.5M10.3 4.5h3.4"/></svg>',
   none: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 7l10 10M17 7L7 17"/></svg>'
 };
 // A tekercseken pörgő ikonok (a "nincs nyeremény" nem kerül rájuk).
-const CASINO_ICON_KEYS = ['glow', 'antiqueue', 'enderchest', 'autopickup', 'battlepass', 'afk', 'rank', 'pp', 'spin', 'jackpot', 'cosmetic'];
+const CASINO_ICON_KEYS = ['glow', 'antiqueue', 'enderchest', 'autopickup', 'battlepass', 'afk', 'rank', 'pp', 'spin', 'jackpot'];
 const CASINO_TIER_ORDER = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
 const CASINO_TIER_LABELS = { none: 'Nincs nyeremény', common: 'Gyakori', uncommon: 'Nem gyakori', rare: 'Ritka', epic: 'Epikus', legendary: 'Legendás' };
 
@@ -1243,110 +1347,9 @@ function casinoPct(n, digits = 1) {
 let casinoPrizes = [];
 let casinoSpinning = false;
 
-// Tekercsek: mindegyikben egy végtelen ikonszalag fut fentről lefelé, a végén lassulva, kis visszarugózással áll meg.
-// A szalag k-adik ikonja (pos - k) * magasság képponttal lejjebb van a tekercs ablakánál, így ahogy a pos nő,
-// az ikonok lefelé haladnak, és fentről mindig újak jönnek. Egyszerre két cella látszik, ezeket újrahasznosítjuk.
-const CASINO_REEL_SPEED = 16; // ikon/másodperc teljes sebességnél
-const CASINO_REEL_RAMP = 0.35; // ennyi másodperc alatt gyorsul fel
-const CASINO_REEL_BACK = 1.2; // a megálláskori visszarugózás erőssége
-const casinoReels = [0, 1, 2].map(() => ({ pos: 0, icons: new Map(), phase: 'idle', v: 0 }));
-let casinoReelRaf = 0;
-
-function casinoReelIcon(st, k) {
-  if (!st.icons.has(k)) st.icons.set(k, casinoRandomIcon());
-  return st.icons.get(k);
-}
-
-function drawCasinoReel(index) {
+function setCasinoReel(index, iconHtml) {
   const el = $('#casinoReel' + index);
-  if (!el) return;
-  const st = casinoReels[index];
-  if (el.children.length !== 2 || !el.firstElementChild.classList.contains('slot-cell')) {
-    el.innerHTML = '<div class="slot-cell"></div><div class="slot-cell"></div>';
-  }
-  const h = el.clientHeight || 58;
-  const base = Math.floor(st.pos);
-  for (const k of [base, base + 1]) {
-    const cell = el.children[((k % 2) + 2) % 2];
-    if (cell.dataset.k !== String(k)) { cell.dataset.k = String(k); cell.innerHTML = casinoIconHtml(casinoReelIcon(st, k)); }
-    cell.style.transform = 'translateY(' + ((st.pos - k) * h).toFixed(2) + 'px)';
-  }
-  el.classList.toggle('is-fast', st.v > CASINO_REEL_SPEED * 0.55);
-}
-
-// Álló tekercs egy adott ikonnal.
-function setCasinoReel(index, key) {
-  Object.assign(casinoReels[index], { pos: 0, icons: new Map([[0, key]]), phase: 'idle', v: 0 });
-  const el = $('#casinoReel' + index);
-  if (el) el.innerHTML = '';
-  drawCasinoReel(index);
-}
-
-function casinoReelFrame(now) {
-  let active = false;
-  casinoReels.forEach((st, i) => {
-    if (st.phase === 'idle') return;
-    active = true;
-    const dt = Math.max(0, Math.min(0.05, (now - st.last) / 1000));
-    st.last = now;
-    if (st.phase === 'spin') {
-      const ramp = Math.max(0, Math.min(1, (now - st.t) / 1000 / CASINO_REEL_RAMP));
-      st.v = CASINO_REEL_SPEED * ramp * ramp;
-      st.pos += st.v * dt;
-    } else {
-      // Lassulás easeOutBack görbén: a sebesség az elején pont a pörgési sebesség, a végén kicsit túlfut és visszaáll.
-      const x = Math.max(0, Math.min(1, (now - st.t) / st.dur));
-      const c1 = CASINO_REEL_BACK, c3 = c1 + 1, u = x - 1;
-      st.pos = st.from + (st.to - st.from) * (1 + c3 * u * u * u + c1 * u * u);
-      st.v = (st.to - st.from) * (3 * c3 * u * u + 2 * c1 * u) / (st.dur / 1000);
-      if (x >= 1) {
-        Object.assign(st, { pos: st.to, v: 0, phase: 'idle' });
-        const done = st.done; st.done = null;
-        if (done) done();
-      }
-    }
-    drawCasinoReel(i);
-  });
-  casinoReelRaf = active ? requestAnimationFrame(casinoReelFrame) : 0;
-}
-
-function startCasinoReels() {
-  const now = performance.now();
-  casinoReels.forEach((st, i) => {
-    if ($('#casinoReel' + i)) Object.assign(st, { phase: 'spin', t: now, last: now, v: 0 });
-  });
-  if (!casinoReelRaf) casinoReelRaf = requestAnimationFrame(casinoReelFrame);
-}
-
-// Megállítja a tekercset a megadott ikonon. A cél ikon legalább két hellyel a látható fölött van, így nem ugrik be.
-function stopCasinoReel(index, key) {
-  const st = casinoReels[index];
-  return new Promise((resolve) => {
-    if (st.phase !== 'spin') { setCasinoReel(index, key); resolve(); return; }
-    const v = Math.max(st.v, CASINO_REEL_SPEED * 0.5);
-    const to = Math.ceil(st.pos + 2.4);
-    st.icons.set(to, key);
-    const startSlope = 3 * (CASINO_REEL_BACK + 1) - 2 * CASINO_REEL_BACK;
-    Object.assign(st, { phase: 'stop', from: st.pos, to, t: performance.now(), dur: startSlope * (to - st.pos) / v * 1000, done: resolve });
-  });
-}
-
-// A tekercsek egymás után állnak meg, balról jobbra.
-async function stopCasinoReels(keys, gap) {
-  const stops = [];
-  for (let i = 0; i < 3; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, gap));
-    stops.push(stopCasinoReel(i, keys[i]).then(() => $('#casinoReel' + i)?.classList.remove('spinning')));
-  }
-  await Promise.all(stops);
-}
-
-// Vesztes sor: a három ikon soha nem egyezik (az csak nyereménynél, jackpotkor fordul elő).
-function casinoLossIcons() {
-  const a = casinoRandomIcon();
-  let b = casinoRandomIcon();
-  if (b === a) b = CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(a) + 1) % CASINO_ICON_KEYS.length];
-  return [a, b, CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(b) + 3) % CASINO_ICON_KEYS.length]];
+  if (el) el.innerHTML = iconHtml;
 }
 
 async function loadCasinoPrizes() {
@@ -1377,7 +1380,6 @@ async function loadCasinoPrizes() {
           <span class="casino-prize-chance">${casinoPct(p.chancePercent, 2)}%</span>
         </div>
         ${p.server ? `<div class="casino-prize-server">${escapeHtml(p.server)}</div>` : ''}
-        ${Array.isArray(p.pool) && p.pool.length ? `<div class="casino-prize-pool" title="${escapeHtml(p.pool.join(', '))}">${p.pool.length === 1 ? escapeHtml(p.pool[0]) : `${p.pool.length} kiegészítő közül: ${escapeHtml(p.pool.slice(0, 3).join(', '))}${p.pool.length > 3 ? '...' : ''}`}</div>` : ''}
       </div>
     `).join('');
   } catch {
@@ -1524,7 +1526,7 @@ async function loadCasinoFeeds() {
 }
 
 function loadCasino() {
-  if (!casinoSpinning) for (let i = 0; i < 3; i++) setCasinoReel(i, CASINO_ICON_KEYS[i % CASINO_ICON_KEYS.length]);
+  for (let i = 0; i < 3; i++) setCasinoReel(i, casinoIconHtml(CASINO_ICON_KEYS[i % CASINO_ICON_KEYS.length]));
   const resultEl = $('#casinoSpinResult');
   if (resultEl) { resultEl.innerHTML = ''; resultEl.className = 'casino-result'; }
   loadCasinoPrizes();
@@ -1544,19 +1546,25 @@ async function spinCasino() {
   $$('.slot-reel').forEach((el) => el.classList.remove('won', 'tier-rare', 'tier-epic', 'tier-legendary'));
   $$('.slot-reel').forEach((el) => el.classList.add('spinning'));
   $('.slot-machine-lever-track')?.classList.add('pulled');
-  $('.slot-machine')?.classList.remove('is-jackpot');
-  startCasinoReels();
 
   const spinPromise = fetch(BACKEND_URL + '/api/casino/spin', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + session.token }
   }).then((r) => r.json()).catch(() => ({ ok: false }));
 
+  const cycleTimer = setInterval(() => {
+    for (let i = 0; i < 3; i++) {
+      const reel = $('#casinoReel' + i);
+      if (reel && reel.classList.contains('spinning')) setCasinoReel(i, casinoIconHtml(casinoRandomIcon()));
+    }
+  }, 90);
+
   const [data] = await Promise.all([spinPromise, new Promise((r) => setTimeout(r, 1300))]);
   $('.slot-machine-lever-track')?.classList.remove('pulled');
 
   if (!data || !data.ok) {
-    await stopCasinoReels(casinoLossIcons(), 140);
+    clearInterval(cycleTimer);
+    $$('.slot-reel').forEach((el) => el.classList.remove('spinning'));
     resultEl.textContent = (data && data.reason === 'no_spin_available') ? 'Nincs elérhető pörgetésed.' : (data && data.message) || 'A pörgetés sikertelen volt, próbáld újra.';
     resultEl.className = 'casino-result error';
     casinoSpinning = false;
@@ -1564,25 +1572,33 @@ async function spinCasino() {
     return;
   }
 
-  // Nyereménynél mind a három tekercs ugyanazon az ikonon áll meg: jackpot.
-  const finalIcons = data.win ? [data.prizeIcon, data.prizeIcon, data.prizeIcon] : casinoLossIcons();
-  await stopCasinoReels(finalIcons, 420);
+  // A tekercsek egymás után állnak meg.
+  let finalIcons;
+  if (data.win) {
+    finalIcons = [data.prizeIcon, data.prizeIcon, data.prizeIcon];
+  } else {
+    const a = casinoRandomIcon();
+    let b = casinoRandomIcon();
+    if (b === a) b = CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(a) + 1) % CASINO_ICON_KEYS.length];
+    finalIcons = [a, b, CASINO_ICON_KEYS[(CASINO_ICON_KEYS.indexOf(b) + 3) % CASINO_ICON_KEYS.length]];
+  }
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 320));
+    $('#casinoReel' + i)?.classList.remove('spinning');
+    setCasinoReel(i, casinoIconHtml(finalIcons[i]));
+  }
+  clearInterval(cycleTimer);
 
   if (data.win) {
     const big = ['rare', 'epic', 'legendary'].includes(data.prizeTier);
     $$('.slot-reel').forEach((el) => { el.classList.add('won'); if (big) el.classList.add('tier-' + data.prizeTier); });
-    $('.slot-machine')?.classList.add('is-jackpot');
     const where = data.prizeKind === 'pp' ? 'Jóváírtuk az egyenlegeden.'
       : data.prizeKind === 'spin' ? 'Már pörgethetsz is vele.'
-        : data.prizeKind === 'cosmetic' ? 'Megtalálod a Kiegészítők között, és már fel is veheted.'
-          : 'A játékszerver pár másodpercen belül kiosztja.';
+        : 'A játékszerver pár másodpercen belül kiosztja.';
     resultEl.innerHTML = `<span class="casino-result-tier tier-${escapeHtml(data.prizeTier)}">${escapeHtml(data.prizeTierLabel || '')}${data.pityTriggered ? ' - garantált' : ''}</span><b>${escapeHtml(data.prizeName)}</b><small>${where}</small>`;
     resultEl.className = 'casino-result win tier-' + data.prizeTier;
     if (typeof data.ppBalance === 'number') applyPpBalance(data.ppBalance);
-    setTimeout(() => {
-      $$('.slot-reel').forEach((el) => el.classList.remove('won'));
-      $('.slot-machine')?.classList.remove('is-jackpot');
-    }, 3500);
+    setTimeout(() => $$('.slot-reel').forEach((el) => el.classList.remove('won')), 3500);
   } else {
     resultEl.innerHTML = '<b>Most nem nyertél</b><small>Közelebb kerültél a garantált ritka nyereményhez.</small>';
     resultEl.className = 'casino-result';
@@ -2050,7 +2066,7 @@ $('#btnConfirm2faSetup').addEventListener('click', async () => {
 
 function showRecoveryCodes(codes) {
   lastGeneratedRecoveryCodes = codes;
-  $('#securityRecoveryCodesList').innerHTML = codes.map((c) => `<div class="account-row" style="cursor:var(--cur-default, default);"><span class="account-row-name" style="text-align:center; font-family:monospace; letter-spacing:.05em;">${escapeHtml(c)}</span></div>`).join('');
+  $('#securityRecoveryCodesList').innerHTML = codes.map((c) => `<div class="account-row" style="cursor:default;"><span class="account-row-name" style="text-align:center; font-family:monospace; letter-spacing:.05em;">${escapeHtml(c)}</span></div>`).join('');
   showSecurityPanel('securityRecoveryCodesPanel');
 }
 
@@ -2221,9 +2237,21 @@ $('#btnDisableSecurityPin').addEventListener('click', async () => {
   }
 });
 
-// A menücsoportok a lenti menüsávból felugró listák: egyszerre egy lehet nyitva,
-// és oldalváltáskor mind bezárul. (A kívülre kattintást és az Esc-et a shell.js kezeli.)
-try { localStorage.removeItem('solaryn.navGroups'); } catch {  }
+const NAV_GROUPS_KEY = 'solaryn.navGroups';
+
+function readOpenNavGroups() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NAV_GROUPS_KEY));
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch { return new Set(); }
+}
+
+function persistOpenNavGroups() {
+  try {
+    const open = $$('.app-nav-group.open').map((g) => g.dataset.navGroup).filter(Boolean);
+    localStorage.setItem(NAV_GROUPS_KEY, JSON.stringify(open));
+  } catch {  }
+}
 
 function setNavGroupOpen(group, open) {
   if (open) {
@@ -2237,23 +2265,27 @@ function setNavGroupOpen(group, open) {
   group.querySelector('.app-nav-group-head')?.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
-function closeNavGroups() {
-  $$('.app-nav-group.open').forEach((group) => setNavGroupOpen(group, false));
-}
-
 function syncNavGroups(view) {
   $$('.app-nav-group').forEach((group) => {
     const holds = !!group.querySelector(`.app-nav-item[data-view="${view}"]`);
     group.querySelector('.app-nav-group-head')?.classList.toggle('holds-active', holds);
+    if (holds) setNavGroupOpen(group, true);
   });
-  closeNavGroups();
+  persistOpenNavGroups();
 }
 
 $$('.app-nav-group').forEach((group) => {
   const head = group.querySelector('.app-nav-group-head');
   if (!head) return;
   head.setAttribute('aria-expanded', 'false');
-  head.addEventListener('click', () => setNavGroupOpen(group, !group.classList.contains('open')));
+  head.addEventListener('click', () => {
+    setNavGroupOpen(group, !group.classList.contains('open'));
+    persistOpenNavGroups();
+  });
+});
+readOpenNavGroups().forEach((name) => {
+  const group = document.querySelector(`.app-nav-group[data-nav-group="${name}"]`);
+  if (group) setNavGroupOpen(group, true);
 });
 
 function switchView(view) {
@@ -2293,7 +2325,6 @@ function switchView(view) {
   if (view === 'coupons') { resetCouponForm(); loadCouponsAdmin(); }
   if (view === 'creatorCodes') { resetCreatorCodeForm(); loadCreatorCodesAdmin(); }
   if (view === 'casino') loadCasino();
-  if (view === 'casinoAdmin' && typeof loadCasinoAdmin === 'function') loadCasinoAdmin();
   if (view === 'cosmetics') loadMyCosmetics();
   if (view === 'market') loadMarket();
   if (view === 'trades') loadTrades();
@@ -7448,114 +7479,6 @@ function showTermsPrompt() {
 })();
 
 $$('.view[data-view="legal"] .legal-tab').forEach((t) => t.addEventListener('click', () => setLegalTab(t.dataset.legal)));
-
-// Játékszabályzat: fejezetek, pontra ugrás és keresés (a solaryn.hu/szabalyzat mintájára).
-function setRulesTab(key, scroll) {
-  const panel = document.querySelector(`#rulesPage .rules-panel[data-rules-panel="${CSS.escape(key)}"]`);
-  if (!panel) return false;
-  $$('#rulesPage .rules-tab').forEach((t) => {
-    const on = t.dataset.rulesTab === key;
-    t.classList.toggle('active', on);
-    if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
-    if (on && t.parentElement.scrollWidth > t.parentElement.clientWidth) {
-      t.parentElement.scrollLeft = Math.max(0, t.offsetLeft - (t.parentElement.clientWidth - t.offsetWidth) / 2);
-    }
-  });
-  $$('#rulesPage .rules-panel').forEach((p) => p.classList.toggle('active', p === panel));
-  if (scroll) {
-    const card = $('#rulesCard');
-    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  return true;
-}
-
-function openRulesPoint(n) {
-  const li = document.querySelector(`#rulesPage .rules-list li[data-n="${CSS.escape(n)}"]`);
-  if (!li) return;
-  const search = $('#rulesSearch');
-  if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
-  setRulesTab(li.closest('.rules-panel').dataset.rulesPanel, false);
-  li.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  li.classList.remove('rule-flash');
-  void li.offsetWidth;
-  li.classList.add('rule-flash');
-}
-
-function openRules(target) {
-  if (!$('#rulesPage')) return;
-  // Belépés előtt (pl. a jogi ablakból) a Center nézetei nem látszanak: ilyenkor a solaryn.hu szabályzata nyílik meg.
-  if ($('#appScreen').classList.contains('hidden')) {
-    window.open('https://www.solaryn.hu/szabalyzat/', '_blank', 'noopener');
-    return;
-  }
-  if (!$('#legalModal').classList.contains('hidden')) closeLegalModal();
-  switchView('rules');
-  if (!target) return;
-  if (/^\d+\.\d+$/.test(target)) openRulesPoint(target);
-  else setRulesTab(target, false);
-}
-
-(function initRules() {
-  const page = $('#rulesPage');
-  if (!page) return;
-  $$('.rules-tab', page).forEach((t) => t.addEventListener('click', () => setRulesTab(t.dataset.rulesTab, true)));
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('[data-rules-goto], [data-rules-point]');
-    if (!link) return;
-    e.preventDefault();
-    if (link.dataset.rulesPoint) openRules(link.dataset.rulesPoint);
-    else openRules(link.dataset.rulesGoto);
-  });
-
-  const input = $('#rulesSearch');
-  const count = $('#rulesSearchCount');
-  if (!input) return;
-  const panels = $$('.rules-panel', page);
-  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const blockSelector = '.rules-list, .rules-steps, .rules-table-wrap';
-  const items = $$('.rules-list > li, .rules-steps > li, .rules-table tbody tr', page).map((el) => ({ el, text: norm(el.textContent) }));
-
-  function reset() {
-    page.classList.remove('searching', 'no-results');
-    $$('.rule-hidden, .rule-hit, .no-hits', page).forEach((el) => el.classList.remove('rule-hidden', 'rule-hit', 'no-hits'));
-    count.textContent = '';
-  }
-
-  function run() {
-    const terms = norm(input.value.trim()).split(/\s+/).filter(Boolean);
-    reset();
-    if (!terms.length) return;
-    page.classList.add('searching');
-    let total = 0;
-    items.forEach(({ el, text }) => {
-      const hit = terms.every((t) => text.includes(t));
-      el.classList.toggle('rule-hit', hit);
-      el.classList.toggle('rule-hidden', !hit);
-      if (hit) total++;
-    });
-    panels.forEach((panel) => {
-      let panelHits = 0;
-      let heading = null;
-      let headingHits = 0;
-      const closeHeading = () => { if (heading) heading.classList.toggle('rule-hidden', headingHits === 0); };
-      Array.from(panel.children).forEach((child) => {
-        if (child.tagName === 'H3') return;
-        if (child.tagName === 'H4') { closeHeading(); heading = child; headingHits = 0; return; }
-        const hits = child.matches(blockSelector) ? child.querySelectorAll('.rule-hit').length : 0;
-        child.classList.toggle('rule-hidden', hits === 0);
-        headingHits += hits;
-        panelHits += hits;
-      });
-      closeHeading();
-      panel.classList.toggle('no-hits', panelHits === 0);
-    });
-    page.classList.toggle('no-results', total === 0);
-    count.textContent = total + ' találat';
-  }
-
-  input.addEventListener('input', run);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { input.value = ''; run(); } });
-})();
 $$('[data-legal-link]').forEach((a) => {
   a.addEventListener('click', (e) => {
     e.preventDefault();

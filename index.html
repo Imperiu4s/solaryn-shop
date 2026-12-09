@@ -34,10 +34,13 @@
   <link rel="preconnect" href="https://api.solaryn.hu:25572" crossorigin />
   <link rel="dns-prefetch" href="https://api.solaryn.hu" />
   <link rel="preload" as="font" type="font/woff" href="assets/fonts/solaryn-block.woff" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin />
 
-  <script src="theme.js?v=20261129b"></script>
-  <link rel="stylesheet" href="center.css?v=20261206a" />
+  <script src="theme.js?v=20261106a"></script>
+  <link rel="stylesheet" href="style.css?v=20261103a" />
+  <link rel="stylesheet" href="ui.css?v=20261014a" />
+  <link rel="stylesheet" href="design.css?v=20261103a" />
+  <link rel="stylesheet" href="seasonal.css?v=20261014a" />
+  <link rel="stylesheet" href="block.css?v=20261115a" />
 
   <script type="application/ld+json">
   {
@@ -59,6 +62,10 @@
 <body>
   <a class="skip-link" href="#appMainContent">Ugrás a tartalomra</a>
 
+  <canvas id="particleCanvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+  <canvas id="authSky" class="auth-sky" aria-hidden="true"></canvas>
+  <div class="boot-chip" aria-hidden="true"><img src="assets/solaryn-icon.png?v=20261122" alt="" width="32" height="32" /><span>Betöltés</span></div>
 
   <section id="authScreen" class="auth-screen" data-auth-mode="login">
     <div class="auth-split">
@@ -213,7 +220,12 @@
   </section>
 
   <div id="appScreen" class="app-shell hidden">
-    <nav class="app-dock" id="appDock" aria-label="Fő navigáció">
+    <nav class="app-sidebar" id="appSidebar" aria-label="Fő navigáció">
+      <div class="app-brand">
+        <img class="brand-logo-img" src="assets/solaryn-icon.png?v=20261122" alt="" width="34" height="34" />
+        <div class="auth-brand-name">SOLARCENTER<small>Solaryn Network</small></div>
+      </div>
+
       <div class="app-nav">
         <button class="app-nav-item" data-view="home">
           <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -221,13 +233,12 @@
         </button>
 
         <div class="app-nav-group" data-nav-group="character">
-          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCharacter">
+          <button type="button" class="app-nav-item app-nav-group-head">
             <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
             <span>Karakter</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub" id="navSubCharacter">
-            <div class="app-nav-sub-title" aria-hidden="true">Karakter</div>
+          <div class="app-nav-sub">
             <button class="app-nav-item" data-view="skin"><span>Skin / köpeny</span></button>
             <button class="app-nav-item" data-view="cosmetics"><span>Kiegészítők</span></button>
             <button class="app-nav-item" data-view="market"><span>Piac</span></button>
@@ -239,13 +250,12 @@
         </div>
 
         <div class="app-nav-group" data-nav-group="coin">
-          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCoin">
+          <button type="button" class="app-nav-item app-nav-group-head">
             <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15.9v1.1h-2v-1.1a3.6 3.6 0 0 1-2.8-2.4l1.8-.7a1.8 1.8 0 0 0 1.8 1.3c.8 0 1.4-.4 1.4-1s-.5-.9-1.7-1.2c-1.8-.5-3-1.2-3-2.9a2.8 2.8 0 0 1 2.5-2.6V7.3h2v1.1a3.2 3.2 0 0 1 2.3 2l-1.8.7a1.5 1.5 0 0 0-1.5-1.1c-.7 0-1.2.3-1.2.9s.6.8 1.8 1.2c1.9.5 2.9 1.3 2.9 2.9a2.9 2.9 0 0 1-2.5 2.9z"/></svg>
             <span>PrémiumPont</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub" id="navSubCoin">
-            <div class="app-nav-sub-title" aria-hidden="true">PrémiumPont</div>
+          <div class="app-nav-sub">
             <button class="app-nav-item" data-view="coin"><span>Vásárlás</span></button>
             <button class="app-nav-item" data-view="wallet"><span>Egyenleg</span></button>
             <button class="app-nav-item" data-view="transfer"><span>Átutalás</span></button>
@@ -258,15 +268,18 @@
           <svg viewBox="0 0 24 24"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <span>Rangok</span>
         </button>
+        <button class="app-nav-item" data-view="sanction">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 3.5v6c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5v-6z"/></svg>
+          <span>Kitiltáscsökkentés</span>
+        </button>
 
         <div class="app-nav-group" data-nav-group="community">
-          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubCommunity">
+          <button type="button" class="app-nav-item app-nav-group-head">
             <svg viewBox="0 0 24 24"><path d="M11 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm-8.5 20a8.5 8.5 0 0 1 17 0zM19 8a3.5 3.5 0 1 0 0 7 .5.5 0 0 0 0-1 2.5 2.5 0 1 1 0-5 .5.5 0 0 0 0-1z"/></svg>
             <span>Közösség</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub" id="navSubCommunity">
-            <div class="app-nav-sub-title" aria-hidden="true">Közösség</div>
+          <div class="app-nav-sub">
             <button class="app-nav-item" data-view="players"><span>Játékosok</span></button>
             <button class="app-nav-item" data-view="casino"><span>Casino</span></button>
             <button class="app-nav-item hidden" data-view="mediaCalendar" id="navMediaCalendar"><span>Média naptár</span></button>
@@ -277,14 +290,18 @@
           </div>
         </div>
 
+        <button class="app-nav-item" data-view="security">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 11-3.6-2.6-7-6-7-11V5z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Biztonság</span>
+        </button>
+
         <div class="app-nav-group admin-nav-item hidden" data-nav-group="admin">
-          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubAdmin">
+          <button type="button" class="app-nav-item app-nav-group-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5.5c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5V6z" stroke-linejoin="round"/><path d="M12 9v4M12 15.6v.1" stroke-linecap="round"/></svg>
             <span>Admin</span>
             <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
           </button>
-          <div class="app-nav-sub" id="navSubAdmin">
-            <div class="app-nav-sub-title" aria-hidden="true">Admin</div>
+          <div class="app-nav-sub">
             <button class="app-nav-item admin-nav-item hidden" data-view="staffTasks" id="navStaffTasks"><span>Teendők</span><span class="app-nav-badge hidden" id="navStaffTasksBadge"></span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="shopLock" data-permission="global.shopLock"><span>Vásárlások leállítása</span><span class="app-nav-badge hidden" id="navShopLockBadge">Le</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="paymentsAdmin" data-permission="global.paymentsManage"><span>Fizetés (Tebex)</span><span class="app-nav-badge hidden" id="navTebexBadge">Teszt</span></button>
@@ -301,7 +318,6 @@
             <button class="app-nav-item admin-nav-item hidden" data-view="rankPerksAdmin" data-permission="global.rankPerksManage"><span>Rangok jogai</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="staffAppsAdmin" data-permission="global.staffAppsManage"><span>Tagfelvételek</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="cosmeticsAdmin" data-permission="global.cosmeticsManage,global.cosmeticsMarketManage"><span>Kiegészítők</span></button>
-            <button class="app-nav-item admin-nav-item hidden" data-view="casinoAdmin" data-permission="global.casinoManage"><span>Casino jutalmak</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="bundlesAdmin" data-permission="global.bundlesManage"><span>Csomagok</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="mobsAdmin" data-permission="global.mobsManage"><span>Mobok</span></button>
             <button class="app-nav-item admin-nav-item hidden" data-view="discounts" data-permission="global.discountsManage"><span>Akciók</span></button>
@@ -311,26 +327,20 @@
             <button class="app-nav-item admin-nav-item hidden" data-view="permissions" id="navPermissionsBtn"><span>Jogok</span></button>
           </div>
         </div>
+      </div>
 
-        <div class="app-nav-group" data-nav-group="more">
-          <button type="button" class="app-nav-item app-nav-group-head" aria-haspopup="true" aria-controls="navSubMore">
-            <svg viewBox="0 0 24 24"><path d="M3 10h4v4H3zm7 0h4v4h-4zm7 0h4v4h-4z"/></svg>
-            <span>Több</span>
-            <svg class="app-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
-          </button>
-          <div class="app-nav-sub" id="navSubMore">
-            <div class="app-nav-sub-title" aria-hidden="true">Több</div>
-            <button class="app-nav-item" data-view="security"><span>Biztonság</span></button>
-            <button class="app-nav-item" data-view="faq"><span>GYIK</span></button>
-            <button class="app-nav-item" data-view="rules"><span>Szabályzat</span></button>
-            <button class="app-nav-item" data-view="sanction"><span>Kitiltáscsökkentés</span></button>
-            <a class="app-nav-item" href="https://dc.solaryn.hu" target="_blank" rel="noopener noreferrer">
-              <span>Discord</span>
-              <svg class="app-nav-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-            </a>
-            <div class="app-nav-version" id="centerVersion"></div>
-          </div>
-        </div>
+      <div class="app-nav-spacer"></div>
+
+      <div class="app-nav-bottom">
+        <button class="app-nav-item" data-view="faq">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>GYIK</span>
+        </button>
+        <a class="app-nav-item" href="https://dc.solaryn.hu" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24"><path d="M20 5.5A17 17 0 0 0 15.7 4l-.3.6a13 13 0 0 1 3.6 1.3A15 15 0 0 0 12 4a15 15 0 0 0-7 1.9A13 13 0 0 1 8.6 4.6L8.3 4A17 17 0 0 0 4 5.5C1.8 9 1.2 12.4 1.4 15.8a17 17 0 0 0 4.9 2.4l.8-1.3a10 10 0 0 1-1.6-.7l.4-.3a12 12 0 0 0 10.2 0l.4.3a10 10 0 0 1-1.6.7l.8 1.3a17 17 0 0 0 4.9-2.4c.3-4.2-.6-7.6-2.6-10.3zM8.9 14.3c-.8 0-1.5-.8-1.5-1.7s.6-1.7 1.5-1.7 1.5.8 1.5 1.7-.6 1.7-1.5 1.7zm6.2 0c-.8 0-1.5-.8-1.5-1.7s.6-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7z"/></svg>
+          <span>Discord</span>
+        </a>
+        <div class="app-nav-version" id="centerVersion"></div>
       </div>
     </nav>
 
@@ -365,14 +375,6 @@
             <button id="btnManageAccounts">
               <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               <span>Fiókok kezelése</span>
-            </button>
-            <button type="button" id="btnTopbarSecurity">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l7 3v6c0 5-3.4 8.4-7 11-3.6-2.6-7-6-7-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
-              <span>Biztonság</span>
-            </button>
-            <button type="button" id="btnAppearance">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-              <span>Megjelenés</span>
             </button>
             <button id="btnLogout">
               <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 17l5-5-5-5M21 12H9m3 9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/></svg>
@@ -420,32 +422,53 @@
             </div>
           </div>
 
-          <nav class="home-quick" aria-label="Gyors elérés">
-            <button type="button" class="quick-tile" data-view-link="coin">
-              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
-              <span class="quick-text"><b>PP vásárlás</b><small>Azonnal megjelenik a fiókodon</small></span>
-            </button>
-            <button type="button" class="quick-tile" data-view-link="skin">
-              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8.5 3 3 6l2 4.5 3-1.2V21h8V9.3l3 1.2L21 6l-5.5-3c-.4 1.8-1.7 3-3.5 3s-3.1-1.2-3.5-3z"/></svg></span>
-              <span class="quick-text"><b>Skin és köpeny</b><small>Tölts fel, vagy válassz az alapokból</small></span>
-            </button>
-            <button type="button" class="quick-tile" data-view-link="ranks">
-              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z"/></svg></span>
-              <span class="quick-text"><b>Rangok</b><small>PrémiumPontból, azonnal beállítva</small></span>
-            </button>
-            <button type="button" class="quick-tile" data-view-link="casino">
-              <span class="quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3" stroke-linecap="square"/></svg></span>
-              <span class="quick-text"><b>Casino</b><small>Pörgetés az aktív napjaidért</small></span>
-            </button>
-          </nav>
+          <div class="content-grid">
+            <div>
+              <div class="card news-card hidden" id="homeNewsCard">
+                <div class="card-title">Legfrissebb hír</div>
+                <img class="news-card-image hidden" id="homeNewsImage" alt="" loading="lazy" decoding="async" />
+                <div class="news-card-title" id="homeNewsTitle"></div>
+                <div class="news-card-meta" id="homeNewsMeta"></div>
+                <p class="news-card-content" id="homeNewsContent"></p>
+              </div>
 
-          <div class="content-grid home-grid">
-            <div class="card news-card hidden" id="homeNewsCard">
-              <div class="card-title">Legfrissebb hír</div>
-              <img class="news-card-image hidden" id="homeNewsImage" alt="" loading="lazy" decoding="async" />
-              <div class="news-card-title" id="homeNewsTitle"></div>
-              <div class="news-card-meta" id="homeNewsMeta"></div>
-              <p class="news-card-content" id="homeNewsContent"></p>
+              <div class="card" id="homeFriendsCard">
+                <div class="card-title">Barátaid</div>
+                <div id="homeFriendsGrid" class="player-result-grid"></div>
+                <p class="player-result-note hidden" id="homeFriendsEmpty">Még nincs egyetlen barátod sem - a szerveren a /fr add &lt;név&gt; paranccsal küldhetsz barátkérelmet.</p>
+              </div>
+
+              <div class="card staff-stats-card hidden" id="homeStaffStatsCard">
+                <div class="card-title">Havi statisztikád <span class="staff-stats-rank" id="homeStaffStatsRank"></span></div>
+                <p class="staff-stats-note" id="homeStaffStatsMonth"></p>
+                <div class="staff-stats-grid">
+                  <div class="staff-stat">
+                    <div class="staff-stat-value" id="homeStaffStatPlaytime">0ó</div>
+                    <div class="staff-stat-label">Játékidőd</div>
+                  </div>
+                  <div class="staff-stat">
+                    <div class="staff-stat-value" id="homeStaffStatMutes">0</div>
+                    <div class="staff-stat-label">Némításaid</div>
+                  </div>
+                  <div class="staff-stat">
+                    <div class="staff-stat-value" id="homeStaffStatBans">0</div>
+                    <div class="staff-stat-label">Kitiltásaid</div>
+                  </div>
+                  <div class="staff-stat">
+                    <div class="staff-stat-value" id="homeStaffStatTickets">0</div>
+                    <div class="staff-stat-label">Lezárt ticketjeid</div>
+                  </div>
+                </div>
+                <div class="staff-points-strip" id="homeStaffPoints">
+                  <div class="staff-points-main">
+                    <span class="staff-points-label">Pontjaid ebben a hónapban</span>
+                    <span class="staff-points-value" id="homeStaffPointsValue">0</span>
+                  </div>
+                  <div class="staff-points-side">
+                    <span class="staff-points-prev" id="homeStaffPointsPrev"></span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="side-rail-col home-side-col">
@@ -487,44 +510,6 @@
               </div>
             </div>
             </div>
-
-            <div class="card" id="homeFriendsCard">
-              <div class="card-title">Barátaid</div>
-              <div id="homeFriendsGrid" class="player-result-grid"></div>
-              <p class="player-result-note hidden" id="homeFriendsEmpty">Még nincs egyetlen barátod sem - a szerveren a /fr add &lt;név&gt; paranccsal küldhetsz barátkérelmet.</p>
-            </div>
-
-            <div class="card staff-stats-card hidden" id="homeStaffStatsCard">
-              <div class="card-title">Havi statisztikád <span class="staff-stats-rank" id="homeStaffStatsRank"></span></div>
-              <p class="staff-stats-note" id="homeStaffStatsMonth"></p>
-              <div class="staff-stats-grid">
-                <div class="staff-stat">
-                  <div class="staff-stat-value" id="homeStaffStatPlaytime">0ó</div>
-                  <div class="staff-stat-label">Játékidőd</div>
-                </div>
-                <div class="staff-stat">
-                  <div class="staff-stat-value" id="homeStaffStatMutes">0</div>
-                  <div class="staff-stat-label">Némításaid</div>
-                </div>
-                <div class="staff-stat">
-                  <div class="staff-stat-value" id="homeStaffStatBans">0</div>
-                  <div class="staff-stat-label">Kitiltásaid</div>
-                </div>
-                <div class="staff-stat">
-                  <div class="staff-stat-value" id="homeStaffStatTickets">0</div>
-                  <div class="staff-stat-label">Lezárt ticketjeid</div>
-                </div>
-              </div>
-              <div class="staff-points-strip" id="homeStaffPoints">
-                <div class="staff-points-main">
-                  <span class="staff-points-label">Pontjaid ebben a hónapban</span>
-                  <span class="staff-points-value" id="homeStaffPointsValue">0</span>
-                </div>
-                <div class="staff-points-side">
-                  <span class="staff-points-prev" id="homeStaffPointsPrev"></span>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -535,8 +520,10 @@
           <div class="content-grid">
             <div>
               <div class="card transfer-card">
-                <div class="card-title">Feltöltés</div>
-                <p class="transfer-fee-note wallet-now">Jelenlegi egyenleged: <b id="walletPageBalance">0 Ft</b></p>
+                <div class="redeem-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M2 10.5h20"/><circle cx="17" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <p class="transfer-fee-note">Jelenlegi egyenleged: <b id="walletPageBalance">0 Ft</b></p>
                 <label>Feltöltendő összeg (Ft)</label>
                 <div class="topup-presets" id="walletTopupPresets"></div>
                 <input type="number" id="walletTopupInput" placeholder="Vagy írd be az összeget" min="500" max="500000" step="500" />
@@ -547,30 +534,19 @@
               <div class="card transfer-card pp-exchange-card hidden" id="ppExchangeCard"></div>
             </div>
 
-            <aside class="page-aside" data-help>
-              <div class="info-box">
-                <div class="info-box-title">Így működik</div>
-                <ul class="info-list">
-                  <li>Kártyával a Tebexen töltheted fel, euróban fizetve.</li>
-                  <li>PrémiumPontból is visszaválthatod.</li>
-                  <li>Az Egyenlegből bármit megvehetsz újabb fizetés nélkül.</li>
-                </ul>
-              </div>
-            </aside>
+            <div class="side-rail" data-side-rail="wallet"></div>
           </div>
         </section>
 
         <section class="view" data-view="coin">
-          <h1 class="page-title">PP vásárlás</h1>
+          <h1 class="page-title">PrémiumPont</h1>
           <p class="page-note">Vásárolj PrémiumPont (PP) csomagokat, hogy hozzáférj a szerver exkluzív tartalmaihoz - a vásárlás után a PP azonnal megjelenik az egyenlegedben - a Centerben, a kliensben és minden szerveren.</p>
 
           <div class="content-grid">
             <div>
               <div class="bundle-shelf hidden" id="bundleShelf"></div>
               <div class="pkg-grid" id="coinPkgGrid"></div>
-            </div>
 
-            <aside class="page-aside" data-help>
               <div class="info-box">
                 <div class="info-box-title">
                   <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
@@ -601,7 +577,9 @@
                 </div>
                 <p class="info-text">A jóváírás a fizetés visszaigazolása után azonnal megtörténik. Ha pár perc múlva sincs meg, keresd a csapatot a Discordon.</p>
               </div>
-            </aside>
+            </div>
+
+            <div class="side-rail" data-side-rail="coin"></div>
           </div>
         </section>
 
@@ -609,13 +587,25 @@
           <h1 class="page-title">Rangok</h1>
           <p class="page-note">Vásárolj rangot a felgyűjtött PrémiumPontodból - a rangot a plugin automatikusan beállítja, amint levonásra kerül a PP.</p>
 
-          <ul class="fact-strip" aria-label="Tudnivalók">
-            <li><b>Csak PrémiumPontból</b><span>A rangot az egyenlegedből veszed, nem bankkártyával.</span></li>
-            <li><b>Nincs kockázat</b><span>Ha nincs elég PP-d, a vásárlás nem történik meg, és a PP-d sem vonódik le.</span></li>
-            <li><b>Azonnali</b><span>A jóváírás automatikus, a plugin rögtön beállítja a rangot.</span></li>
-          </ul>
-
           <div class="rank-compare" id="rankGrid"></div>
+
+          <div class="content-grid rank-footer-grid">
+            <div>
+              <div class="info-box">
+                <div class="info-box-title">
+                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+                  Tudnivalók
+                </div>
+                <ul class="info-list">
+                  <li>A rangokat kizárólag a <b>PrémiumPont</b>-egyenlegedből tudod megvásárolni, nem bankkártyával.</li>
+                  <li>Ha nincs elég PP-d, a vásárlás nem történik meg, és a PP-d sem vonódik le.</li>
+                  <li>A jóváírás automatikus és azonnali.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="side-rail" data-side-rail="ranks"></div>
+          </div>
         </section>
 
         <section class="view" data-view="transfer">
@@ -625,7 +615,9 @@
           <div class="content-grid">
             <div>
               <div class="card transfer-card">
-                <div class="card-title">Új átutalás</div>
+                <div class="redeem-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 8h13M17 4l3 4-3 4M17 16H4M7 12l-3 4 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
                 <label>Címzett felhasználóneve</label>
                 <input type="text" id="transferRecipientInput" placeholder="Játékosnév" />
                 <label>Mennyiség (PP)</label>
@@ -639,15 +631,7 @@
               </div>
             </div>
 
-            <aside class="page-aside" data-help>
-              <div class="info-box">
-                <div class="info-box-title">Tudnivalók</div>
-                <ul class="info-list">
-                  <li>Minden átutalásra 10% díj kerül felszámításra.</li>
-                  <li>A megjegyzést a címzett az utalás megérkezésekor látja.</li>
-                </ul>
-              </div>
-            </aside>
+            <div class="side-rail" data-side-rail="transfer"></div>
           </div>
         </section>
 
@@ -694,13 +678,14 @@
           <h1 class="page-title">Kódbeváltás</h1>
           <p class="page-note">Írd be a hívásban vagy ajándékba kapott kódodat az alábbi mezőbe.</p>
 
-          <div class="redeem-stage">
+          <div class="content-grid">
+            <div>
               <div class="card redeem-card">
-                <div class="redeem-ticket-head">
-                  <span class="redeem-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7c-1.2-2.8-5-3.4-5-1.2C7 7 9.5 7 12 7zm0 0c1.2-2.8 5-3.4 5-1.2C17 7 14.5 7 12 7z"/></svg></span>
-                  <span class="redeem-ticket-label">Ajándékkód</span>
+                <div class="redeem-icon">
+                  <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7m16-4H4a1 1 0 0 0-1 1v3h18v-3a1 1 0 0 0-1-1zm-9 0V6a2 2 0 1 0-2 2m4-2v2m0-2a2 2 0 1 1 2 2"/></svg>
                 </div>
-                <input type="text" id="redeemInput" class="redeem-input" placeholder="Pl. NYAR2026" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Ajándékkód" />
+                <div class="card-title" style="justify-content:center;">Ajándékkód</div>
+                <input type="text" id="redeemInput" class="redeem-input" placeholder="Pl. NYAR2026" maxlength="12" autocomplete="off" spellcheck="false" />
                 <button class="btn-glow" id="redeemSubmit">Beváltás</button>
                 <p class="redeem-result" id="redeemResult"></p>
               </div>
@@ -722,6 +707,9 @@
                   <div class="how-step-desc">A jutalom automatikusan jóváíródik a fiókodon, amint csatlakozol.</div>
                 </div>
               </div>
+            </div>
+
+            <div class="side-rail" data-side-rail="redeem"></div>
           </div>
         </section>
 
@@ -729,19 +717,23 @@
           <h1 class="page-title">Skin</h1>
           <p class="page-note">Egyedi skin feltöltés (.png, 64x64/64x32 vagy ennek HD többszöröse - pl. 128x128, 256x256, egészen 2048x2048/2048x1024-ig -, klasszikus vagy slim modell) - ugyanaz a skin jelenik meg a szerveren és a SolarLauncherben is. HD skin feltöltésekor az lesz a skined (nem lehet egyszerre sima ÉS HD skined is).</p>
 
-          <div class="content-grid skin-studio">
-            <div>
-            <div class="card skin-card">
-              <div class="card-title">Skined</div>
-              <div class="skin-upload-col">
-                <input type="file" id="skinFileInput" accept=".png,image/png" hidden />
-                <div class="skin-drop" id="skinDrop">Húzd ide a .png skinedet, vagy kattints a tallózáshoz</div>
-                <div class="skin-model-toggle">
-                  <button class="pill active" data-model="classic">Klasszikus</button>
-                  <button class="pill" data-model="slim">Vékony (slim)</button>
+          <div class="content-grid">
+            <div class="card">
+              <div class="skin-layout">
+                <div class="skin-upload-col">
+                  <input type="file" id="skinFileInput" accept=".png,image/png" hidden />
+                  <div class="skin-drop" id="skinDrop">Húzd ide a .png skinedet, vagy kattints a tallózáshoz</div>
+                  <div class="skin-model-toggle">
+                    <button class="pill active" data-model="classic">Klasszikus</button>
+                    <button class="pill" data-model="slim">Vékony (slim)</button>
+                  </div>
+                  <button type="button" class="btn-outline" id="skinResetBtn">Alapértelmezett skin visszaállítása</button>
+                  <p class="skin-status" id="skinStatus"></p>
                 </div>
-                <button type="button" class="btn-outline" id="skinResetBtn">Alapértelmezett skin visszaállítása</button>
-                <p class="skin-status" id="skinStatus"></p>
+                <div class="skin-preview-col">
+                  <canvas id="skinPreview3d" width="220" height="280"></canvas>
+                  <p class="skin-preview-hint">Húzással forgatható</p>
+                </div>
               </div>
             </div>
 
@@ -755,17 +747,6 @@
                 <p class="skin-status" id="capeStatus"></p>
               </div>
             </div>
-            </div>
-
-            <aside class="page-aside">
-              <div class="card skin-preview-card">
-                <div class="card-title">Előnézet</div>
-                <div class="skin-preview-col">
-                  <canvas id="skinPreview3d" width="220" height="280"></canvas>
-                  <p class="skin-preview-hint">Húzással forgatható</p>
-                </div>
-              </div>
-            </aside>
           </div>
 
           <div class="card default-media-card hidden" id="defaultMediaCard">
@@ -966,16 +947,7 @@
 
           <div class="content-grid">
             <div id="sanctionPkgWrap"></div>
-            <aside class="page-aside" data-help>
-              <div class="info-box">
-                <div class="info-box-title">Tudnivalók</div>
-                <ul class="info-list">
-                  <li>A vásárlás után pár másodpercen belül érvényes a játékban.</li>
-                  <li>Némítást és kitiltást is lerövidíthetsz.</li>
-                  <li>A kitiltás teljes feloldását ticketben lehet kérni.</li>
-                </ul>
-              </div>
-            </aside>
+            <div class="side-rail" data-side-rail="sanction"></div>
           </div>
         </section>
 
@@ -998,7 +970,6 @@
           <div class="content-grid casino-layout">
             <div>
               <div class="card casino-machine-card">
-                <svg class="slot-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="slotBlur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 3.2" /></filter></svg>
                 <div class="slot-machine">
                   <div class="slot-machine-top">
                     <span class="slot-machine-star">★</span>
@@ -1057,7 +1028,8 @@
 
         <section class="view" data-view="players">
           <div class="card player-search-panel">
-            <label class="player-search-label" for="playerSearchInput">Játékosnév</label>
+            <h1 class="player-search-title">Játékosok <span class="text-accent">keresése</span></h1>
+            <label class="player-search-label">Játékosnév</label>
             <div class="player-search-row">
               <div class="player-search-field">
                 <input type="text" id="playerSearchInput" placeholder="Játékosnév" />
@@ -1078,7 +1050,8 @@
           <h1 class="page-title">Biztonság</h1>
           <p class="page-note">Kétlépcsős azonosítás (2FA) - bejelentkezéskor a jelszó mellett egy hitelesítő alkalmazásban (pl. Google Authenticator, Authy) megjelenő kódot is be kell majd írnod. A biztonsági kód egy ettől független, általad választott 4 vagy 6 jegyű PIN, amit szintén minden bejelentkezéskor be kell majd írnod - a kettő egyszerre, külön-külön, vagy egyik se is bekapcsolható.</p>
 
-          <div class="settings-grid">
+          <div class="content-grid">
+            <div>
               <div class="card redeem-result error hidden" id="securityWeakWarning" style="display:flex; align-items:center; gap:10px;">
                 <span style="font-size:1.4em; line-height:1;">⚠️</span>
                 <span>A fiókod jelenleg NINCS extra védelemmel ellátva - se a kétlépcsős azonosítás, se a biztonsági kód nincs bekapcsolva. Ha valaki megszerzi a jelszavadat, azonnal hozzáférhet a fiókodhoz. Javasoljuk, hogy kapcsold be legalább az egyiket lentebb.</span>
@@ -1181,6 +1154,8 @@
                 </label>
                 <p class="redeem-result" id="newsletterResult"></p>
               </div>
+            </div>
+            <div class="side-rail" data-side-rail="security"></div>
           </div>
         </section>
 
@@ -2096,35 +2071,6 @@
           </div>
         </section>
 
-        <section class="view" data-view="casinoAdmin">
-          <h1 class="page-title">Casino <span class="text-accent">jutalmak</span></h1>
-          <p class="page-note">Itt állíthatod be, mit lehet nyerni a Casinóban, és mekkora eséllyel. Az esélyt a súlyok adják: egy jutalom esélye <b>a súlya / az összes súly</b>. A mentés után azonnal érvényes.</p>
-
-          <div class="nr-stats" id="caSummary"></div>
-
-          <div class="card ca-card">
-            <div class="ca-head">
-              <div>
-                <div class="card-title" style="margin-bottom:4px;">Nyeremények</div>
-                <p class="ca-meta" id="caMeta"></p>
-              </div>
-              <div class="ca-head-actions">
-                <button type="button" class="btn-outline" id="caDefaultsBtn">Alapértelmezés betöltése</button>
-                <button type="button" class="btn-outline" id="caAddBtn">+ Új jutalom</button>
-              </div>
-            </div>
-            <div class="ca-tier-bar" id="caTierBar" aria-hidden="true"></div>
-            <div class="ca-list" id="caList"></div>
-            <div class="ca-foot">
-              <p class="redeem-result" id="caResult" role="status"></p>
-              <div class="ca-foot-actions">
-                <button type="button" class="btn-outline" id="caRevertBtn" disabled>Változtatások elvetése</button>
-                <button type="button" class="btn-glow" id="caSaveBtn" disabled>Mentés</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section class="view" data-view="mobsAdmin">
           <h1 class="page-title">Mobok</h1>
 
@@ -2788,8 +2734,11 @@
           <h1 class="page-title">Gyakori <span class="text-accent">kérdések</span></h1>
           <p class="page-note">Itt találod a leggyakoribb kérdéseket a fiókodról, a vásárlásról és a szerverről. Ha nem találod a választ, keress minket a Discordon.</p>
 
-          <div class="content-grid faq-layout">
-          <div class="faq-main">
+          <div class="faq-search-wrap">
+            <label class="sr-only" for="faqSearch">Keresés a kérdések közt</label>
+            <input type="search" id="faqSearch" class="gift-modal-input" placeholder="Keresés a kérdések közt..." autocomplete="off" />
+          </div>
+
           <div class="faq-list" id="faqList">
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
@@ -2883,16 +2832,6 @@
 
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">
-                <span>Mi az a PC Check, és kérhetnek tőlem ilyet?</span>
-                <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="faq-a-wrap"><div class="faq-a"><div>
-                A PC Check (SS) egy ellenőrzés, amellyel megnézzük, hogy nincs-e csalásra alkalmas program a gépeden. A staff bármikor kérheti, ha csalás gyanúja merül fel, illetve akkor is, ha csalás miatti kitiltást fellebbezel. A vizsgálatot az <b>Avenge PC Check</b> programjával, a staff által adott kóddal te indítod el. Részletek a <a href="#legal" data-legal-link="pccheck">PC Check</a> leírásban és az <a href="https://avenge.hu/jogi/aszf" target="_blank" rel="noopener noreferrer">Avenge ÁSZF-ben</a>.
-              </div></div></div>
-            </div>
-
-            <div class="faq-item">
-              <button type="button" class="faq-q" aria-expanded="false">
                 <span>Hol kérhetek segítséget, ha itt nincs a válasz?</span>
                 <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
               </button>
@@ -2902,613 +2841,6 @@
             </div>
           </div>
           <p class="faq-empty" id="faqEmpty" hidden>Erre a keresésre nincs találat. Próbálj más kifejezést, vagy keress minket a Discordon.</p>
-          </div>
-
-          <aside class="page-aside" data-help>
-            <div class="faq-search-wrap">
-              <label class="faq-search-label" for="faqSearch">Keresés a kérdések közt</label>
-              <input type="search" id="faqSearch" class="gift-modal-input" placeholder="Pl. jelszó, PP, skin..." autocomplete="off" />
-            </div>
-          </aside>
-          </div>
-        </section>
-
-        <section class="view" data-view="rules">
-          <h1 class="page-title">Játék<span class="text-accent">szabályzat</span></h1>
-          <p class="page-note">Ezek a szabályok vonatkoznak mindenkire, aki a Solaryn Network szerverén, hivatalos kliensén vagy Discord szerverén tartózkodik. Ha kérdésed van egy szabállyal kapcsolatban, nyiss ticketet a Discordon, és hivatkozz a szabálypont számára (pl. „1.14”). Utolsó módosítás: 2026.12.06.</p>
-
-          <div class="rules-intro">
-            <div class="rules-intro-item">
-              <span class="rules-intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.5 1.2L14.6 15H9.4l-2.2 2.2A2.6 2.6 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7z"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M7.5 10v3M6 11.5h3"/><circle cx="15.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.8" r="1.1" fill="currentColor"/></svg></span>
-              <div><b>Bármilyen klienssel</b><p>A szerverre a play.solaryn.hu címen bármilyen Minecrafttal fel lehet lépni, a SolarClienttel extra jutalmakat kapsz.</p></div>
-            </div>
-            <div class="rules-intro-item">
-              <span class="rules-intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 3l7 3v5.5c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5V6z"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></span>
-              <div><b>Tiszta játék</b><p>Csalás, segédprogram és bugkihasználás nálunk nem fér bele.</p></div>
-            </div>
-            <div class="rules-intro-item">
-              <span class="rules-intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M15.5 4.9a3.4 3.4 0 0 1 0 6.2M18 14.2a6.2 6.2 0 0 1 3.2 5.3"/></svg></span>
-              <div><b>Tisztelet mindenkinek</b><p>Játékosnak és staffnak egyaránt - sértegetés és zaklatás nélkül.</p></div>
-            </div>
-            <div class="rules-intro-item">
-              <span class="rules-intro-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2 2.4" d="M14.5 7v10"/></svg></span>
-              <div><b>Minden ügy ticketben</b><p>Jelentés, fellebbezés, kérdés: Discord ticketben intézzük.</p></div>
-            </div>
-          </div>
-
-          <div class="rules-warning" role="note">
-            <span class="rules-warning-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.2L22 20H2z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 9.5v5M12 17.4v.1"/></svg></span>
-            <div>
-              <b>Figyelem</b>
-              <p>A szabályzat megszegése büntetést, súlyos esetben végleges kitiltást von maga után. Reklamációt kizárólag <strong>Discord ticket</strong> formájában fogadunk el - a szabályzat nem ismerete nem mentesít a büntetés alól.</p>
-            </div>
-          </div>
-
-          <div class="content-grid rules-layout" id="rulesPage">
-            <div class="rules-main">
-            <div class="card rules-card" id="rulesCard">
-              <div class="rules-panel active" data-rules-panel="altalanos">
-                  <h3>1. Általános szabályok</h3>
-                  <p class="panel-lead">Ez a szabályzat a Solaryn Network szerverére, weboldalára, Discord
-                      szerverére és hivatalos kliensére (SolarClient) vonatkozik. A szabályzat bármikor, előzetes
-                      értesítés nélkül módosítható - mindig a legfrissebb változat az irányadó.</p>
-
-                  <h4>Elfogadás és érvényesség</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.1">A szerverre csatlakozva, illetve a Solaryn Network bármely szolgáltatásának
-                          (weboldal, kliens, Discord) használatával <strong>automatikusan elfogadod</strong> a
-                          jelen szabályzatot.</li>
-                      <li data-n="1.2">A szabályzat <strong>nem ismerete nem mentesít</strong> a büntetés alól.</li>
-                      <li data-n="1.3">A staff jogosult olyan, a közösségre ártalmas viselkedést is szankcionálni,
-                          amely szó szerint nem szerepel a szabályzatban - a szabályok kijátszása (kiskapuk keresése)
-                          is szabályszegésnek minősül.</li>
-                      <li data-n="1.4">A staff tagjainak utasításait a játékon belül is kötelező betartani. Ha
-                          szerinted egy döntés téves, azt ne a chaten vitasd, hanem
-                          <a href="#rules" data-rules-goto="fellebbezes">ticketben fellebbezz</a>.</li>
-                  </ul>
-
-                  <h4>Fiók és karakter</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.5">A szerverre a <strong>play.solaryn.hu</strong> címen a hivatalos <strong>SolarClienttel</strong> vagy
-                          bármilyen más, csalásra nem alkalmas Minecraft-klienssel is csatlakozhatsz. A fiókot a
-                          <strong>SolarCenterben</strong> (center.solaryn.hu) vagy a játékban (<strong>/register</strong>) lehet regisztrálni; SolarClient nélkül belépéskor
-                          a chatben kell megadnod a jelszavadat (és ha bekapcsoltad, a kétlépcsős kódot / biztonsági kódot). A játékban létrehozott fiók
-                          ugyanúgy a szabályzat hatálya alá tartozik, és a SolarCenterben Solaryn-fiókká véglegesíthető.
-                          A jelszavadat soha senkinek ne add meg, a csapat tagjai sem kérik el.</li>
-                      <li data-n="1.6">Egyidejűleg <strong>egynél több karakterrel</strong> (multi-account) tartózkodni
-                          szigorúan tilos.</li>
-                      <li data-n="1.7">A játékosnév, a skin és a köpeny nem tartalmazhat sértő, trágár, önkényuralmi
-                          jelképet ábrázoló vagy 18+ kategóriába sorolható tartalmat.</li>
-                      <li data-n="1.8">Más játékos fiókjába belépni szigorúan tilos, ahogy mások jelszavával vagy
-                          személyes adataival való visszaélés is.</li>
-                      <li data-n="1.9">A fiókok adás-vétele, cseréje vagy átadása szigorúan tilos.</li>
-                      <li data-n="1.10">A fiókod biztonságáért te felelsz. Egy fiókot csak akkor tekintünk a
-                          tiédnek, ha a hozzá tartozó e-mail fiók is a birtokodban van. Nem tudjuk garantálni a
-                          visszaszerzését, ha a hivatalos kliensen/weboldalon kívül jelentkezel be vele, vagy ha más
-                          is hozzáfér a jelszavadhoz - ezért javasoljuk a kétlépcsős azonosítás használatát.</li>
-                      <li data-n="1.11">Ha a fiókoddal valaki más szeg szabályt (pl. testvér, barát), a büntetés
-                          a fiókot éri - a "nem én voltam" nem mentesít.</li>
-                  </ul>
-
-                  <h4>Segédprogramok és technikai visszaélések</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.12">Mindenféle csaló szoftver, módosított kliens, makró, autoclicker vagy más,
-                          játékon belüli előnyt adó eszköz használata tilos (kivéve az alapértelmezett
-                          perifériákat).</li>
-                      <li data-n="1.13">Tilos a Solaryn kliensével egyidejűleg bármilyen csalásra alkalmas
-                          segédprogramot futtatni a háttérben, illetve a klienst vagy az anticheatet módosítani,
-                          visszafejteni vagy megkerülni.</li>
-                      <li data-n="1.14">Proxy vagy VPN használata a szerveren tilos.</li>
-                      <li data-n="1.15">Tilos a játék és/vagy a szerver hibáit (bugjait, exploitjait) kihasználni.
-                          Ha hibát találsz, <strong>kötelességed azonnal jelenteni</strong> egy Discord
-                          ticketben.</li>
-                      <li data-n="1.16">Tilos a szerver, a kliens vagy a weboldal működésének szándékos
-                          megzavarása, túlterhelése (pl. lag-gépek, DDoS, bot-fiókok).</li>
-                  </ul>
-
-                  <h4>Kitiltás és megkerülés</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.17">Kitiltás (ideiglenes vagy végleges) idején tilos bármilyen formában -
-                          másik fiókkal, más eszközzel vagy más személy közreműködésével - a szerveren tartózkodni.</li>
-                      <li data-n="1.18">Ha egy háztartásban (pl. testvérek) többen is játszanak, és közülük valaki
-                          <strong>kliens- vagy IP-alapú kitiltást</strong> kap, a többiek sem csatlakozhatnak a
-                          szerverre, amíg a büntetés le nem jár.</li>
-                  </ul>
-
-                  <h4>Egyéb</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.19">Tilos a szervert bármilyen formában (a játékon belül is) szándékosan
-                          lejáratni, például kifejezetten erre a célra készült videókkal, tartalmakkal.</li>
-                      <li data-n="1.20">Tilos a Solaryn Network munkatársainak nevével további fiókokat létrehozni,
-                          vagy magadat staffnak kiadni.</li>
-                      <li data-n="1.21">A Solaryn Network nem vállal felelősséget, ha szabálysértés miatt károsodást
-                          szenvedsz, illetve ha a hivatalos <b>SolarCenter</b>
-                          felületén kívüli forrásból próbálsz PrémiumPont-egyenleghez jutni.</li>
-                  </ul>
-                  <h4>PC Check (Avenge)</h4>
-                  <ul class="rules-list">
-                      <li data-n="1.22">Ha csalás gyanúja merül fel, a staff <strong>bármikor PC Checket (SS)</strong> kérhet
-                          tőled. Az ellenőrzést az <strong>Avenge PC Check</strong> programjával végezzük, amelyet a staff
-                          által adott kóddal te indítasz el a gépeden. Részletek: <a href="#legal" data-legal-link="pccheck">PC Check</a>.</li>
-                      <li data-n="1.23">Ha csalás (segédprogram használata) miatt tiltottunk ki, és ezt fellebbezed, a
-                          fellebbezés elbírálásához PC Checket kérhetünk. Ha ezt nem vállalod, a fellebbezést nem tudjuk
-                          elfogadni.</li>
-                      <li data-n="1.24">A kért PC Check megtagadását, félbehagyását vagy kijátszását (például programok
-                          törlését vagy leállítását közvetlenül az ellenőrzés előtt) a staff a döntésnél figyelembe veheti.</li>
-                  </ul>
-                  <p class="rules-foot-note">A szolgáltató adatai és a részletes Általános
-                      Szerződési Feltételek a <a href="#legal" data-legal-link="aszf">Jogi dokumentumok</a> oldalon érhetők el.</p>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="kozossegi">
-                  <h3>2. Chat &amp; kommunikáció</h3>
-                  <p class="panel-lead">Az alábbi szabályok a szerver in-game chatjére, a privát üzenetekre és minden
-                      olyan felületre vonatkoznak, ahol a Solaryn Network játékosai kommunikálnak egymással.</p>
-
-                  <h4>Viselkedés</h4>
-                  <ul class="rules-list">
-                      <li data-n="2.1">Trágár kifejezések használata tilos.</li>
-                      <li data-n="2.2">Tilos más játékosokat, a szerver munkatársait vagy magát a szervert sértegetni,
-                          provokálni.</li>
-                      <li data-n="2.3">Tilos más játékosok vagy a szerver munkatársainak zaklatása.</li>
-                      <li data-n="2.4">Tilos a megkülönböztetés: negatív megjegyzések mások bőrszínével, nemével,
-                          vallásával, szexuális irányultságával vagy más személyes tulajdonságával kapcsolatban.</li>
-                      <li data-n="2.5">Tilos bármilyen rasszista megnyilvánulás, bármilyen kontextusban.</li>
-                      <li data-n="2.6">Tilos más játékosok kiparodizálása (megszemélyesítése).</li>
-                      <li data-n="2.7">Tilos felnőtt (18+) tartalom megosztása, illetve erre utaló linkek
-                          küldése.</li>
-                      <li data-n="2.8">Tilos bármiféle politikai szervezet említése, pártolása, szidalmazása vagy
-                          kritizálása a közösségi felületeinken.</li>
-                  </ul>
-
-                  <h4>Chat-használat</h4>
-                  <ul class="rules-list">
-                      <li data-n="2.9">Tilos a spam és a flood - ugyanannak vagy nagyon hasonló szövegnek a
-                          többszöri kiírása, illetve a csupa nagybetűs (caps) üzenetek halmozása.</li>
-                      <li data-n="2.10">Tilos a káromkodásszűrő szándékos megkerülése (pl. speciális karakterekkel,
-                          szóközökkel, elírásokkal).</li>
-                      <li data-n="2.11">Tilos más játékszerverek, Discord szerverek, YouTube- vagy Twitch-tartalmak
-                          hirdetése (kivéve a Solaryn Network saját tartalmait).</li>
-                      <li data-n="2.12">Tilos a kéregetés - PrémiumPont, rang, event-tárgy vagy felszerelés
-                          kéregetése.</li>
-                      <li data-n="2.13">A szerver munkatársainak <strong>tilos privát üzenetet (/msg)</strong>
-                          küldeni, kivéve ha ők kezdeményezik az adott beszélgetést.</li>
-                  </ul>
-
-                  <h4>Személyes adatok és biztonság</h4>
-                  <ul class="rules-list">
-                      <li data-n="2.14">Tilos mások személyes adatainak (valódi név, lakcím, telefonszám, fotó,
-                          IP-cím stb.) megosztása vagy ezzel való fenyegetőzés.</li>
-                      <li data-n="2.15">Tilos gyanús, kártékony vagy adathalász linkek, fájlok küldése, illetve
-                          mások jelszavának, belépési adatainak elkérése.</li>
-                      <li data-n="2.16">Tilos a valós pénzért történő kereskedelem (RMT) felajánlása vagy
-                          szervezése.</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="discord">
-                  <h3>3. Discord szabályzat</h3>
-                  <p class="panel-lead">A hivatalos Solaryn Network Discord szerverére a közösségi szabályok (lásd 2. pont)
-                      és az alábbi Discord-szabályok érvényesek. A staff ez alapján szankcionál: a büntetéseket a
-                      <a href="#rules" data-rules-point="3.30">Discord büntetések</a> táblázat tartalmazza.</p>
-
-                  <h4>Alapelvek</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.1">A Discord <strong>Felhasználási feltételei</strong> és <strong>Közösségi
-                          irányelvei</strong> minden tagra kötelezők - ami ott tilos, az nálunk is.</li>
-                      <li data-n="3.2">Egy személy egy fiókkal lehet a szerveren. Büntetés megkerülése másik
-                          (mellék)fiókkal szigorúbb büntetést von maga után.</li>
-                      <li data-n="3.3">A staff utasításait be kell tartani. Ha egy döntéssel nem értesz egyet, azt
-                          ne a nyilvános csatornákon vitasd, hanem ticketben vagy fellebbezésben.</li>
-                  </ul>
-
-                  <h4>Profil és megjelenés</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.4">A felhasználó avatárja, egyéni állapota (státusza), szerverbeli beceneve és
-                          felhasználóneve sem tartalmazhat önkényuralmi jelképet, sértő, trágár vagy 18+ kategóriába
-                          sorolható tartalmat.</li>
-                      <li data-n="3.5">Tilos a staffot, a Solaryn Networköt vagy más tagot megszemélyesíteni (név,
-                          avatar, rang utánzása).</li>
-                  </ul>
-
-                  <h4>Chat és csatornák</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.6">Minden csatornát a rendeltetésének megfelelően használj - off-topic
-                          beszélgetés az erre kijelölt csatornákban.</li>
-                      <li data-n="3.7">Tilos a spam és a flood: ugyanannak az üzenetnek az ismétlése, sok rövid
-                          üzenet egymás után, csupa nagybetű, emoji-, matrica- és GIF-áradat.</li>
-                      <li data-n="3.8">Tilos staffot, rangokat vagy tömegeket (@everyone, @here) indokolatlanul
-                          megemlíteni.</li>
-                      <li data-n="3.9">Tilos a káromkodás, a sértegetés, a provokálás, a zaklatás és mások
-                          lejáratása - viccként is.</li>
-                      <li data-n="3.10">Tilos minden rasszista, gyűlöletkeltő, kirekesztő vagy erőszakra buzdító
-                          megnyilvánulás.</li>
-                      <li data-n="3.11">Tilos 18+, NSFW, véres vagy sokkoló tartalmat küldeni (képben, linkben,
-                          emojiban, matricában is).</li>
-                      <li data-n="3.12">Politikai és vallási vitákat ne folytass a szerveren.</li>
-                  </ul>
-
-                  <h4>Hangcsatornák</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.13">Hangcsatornákban tilos a hangtorzító, a zajkeltés és a szándékos
-                          fülzúgás-okozás (earrape), valamint mások beszélgetésének folyamatos megzavarása.</li>
-                      <li data-n="3.14">Mások hangját csak a beleegyezésükkel szabad rögzíteni vagy közvetíteni.</li>
-                      <li data-n="3.15">A zenebotot ne használd mások zavarására (pl. hangos, sértő vagy 18+
-                          tartalom lejátszására).</li>
-                  </ul>
-
-                  <h4>Biztonság és hirdetés</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.16">Tilos más szerver, közösség vagy szolgáltatás hirdetése - csatornában és
-                          privát üzenetben (DM-reklám) is. Kivétel a <a href="#rules" data-rules-goto="tartalom">tartalomkészítői</a>
-                          csatornák szabályai szerinti megosztás.</li>
-                      <li data-n="3.17">Tilos átverős, adathalász (pl. "ingyen Nitro"), kártékony vagy letöltésre
-                          csábító gyanús linket, fájlt küldeni.</li>
-                      <li data-n="3.18">Tilos más személyes adatait (valódi név, cím, telefonszám, kép, IP-cím
-                          stb.) közzétenni vagy ezzel fenyegetni.</li>
-                      <li data-n="3.19">A Solaryn munkatársai soha nem kérik el a jelszavadat, a 2FA-kódodat vagy a
-                          Discord-tokenedet - aki ilyet kér, azt jelentsd ticketben.</li>
-                  </ul>
-
-                  <h4>Ticket rendszer</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.20">Ne írj a szerver munkatársainak privát üzenetben Solaryn-ügyekkel
-                          kapcsolatban - minden ügyintézéshez a <strong>ticket rendszert</strong> használd.</li>
-                      <li data-n="3.21">Ne említs meg (@mention) szerver munkatársakat egy ticketben - ez azonnali
-                          ticket-bezárást von maga után.</li>
-                      <li data-n="3.22">Csak akkor nyiss ticketet, ha valós kérdésed vagy problémád van, és egy
-                          ügyre egyszerre csak egy ticketet nyiss.</li>
-                      <li data-n="3.23">Ne kérdezgesd folyamatosan, hogy mikor érkezik válasz - légy türelemmel, a
-                          csapatunk a beérkezés sorrendjében dolgozza fel a ticketeket.</li>
-                      <li data-n="3.24">Ha csapattagnak (staff) szeretnél jelentkezni, azt <strong>ne
-                              ticketben</strong>, hanem a Discordon meghirdetett, dedikált jelentkezési
-                          csatornán keresztül tedd.</li>
-                      <li data-n="3.25">Ne kérdezd a szerver munkatársait személyes ügyeikről.</li>
-                      <li data-n="3.26">Nem kérheted a Solaryn Network üzemeltetőit és munkatársait, hogy segítsenek
-                          a saját szervered fejlesztésében vagy üzemeltetésében - erre a
-                          <a href="https://www.solaryn.hu/solarnet/" target="_blank" rel="noopener noreferrer">SolarNet partnerprogram</a> szolgál.</li>
-                      <li data-n="3.27">A Solaryn Network munkatársai csak akkor kötelesek segítséget nyújtani, ha
-                          velük szemben megvan az alapvető tisztelet - ellenkező esetben jogosultak a ticket
-                          lezárására.</li>
-                  </ul>
-
-                  <h4>Discord büntetések</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.28"><strong>Némítás</strong> alatt minden csatornát látsz, de nem írhatsz, nem
-                          reagálhatsz és hangcsatornába sem léphetsz.</li>
-                      <li data-n="3.29"><strong>Kitiltás</strong> alatt csak a <strong>⚖️┃fellebbezés</strong>
-                          kivétel szobát látod, a többi rangod a tiltás idejére felfüggesztésre kerül, lejáratkor
-                          automatikusan visszakapod.</li>
-                      <li data-n="3.30">Minden szabálysértés eggyel emeli a szintedet az adott indoknál. A szint
-                          ugyanúgy csökken, mint a játékban: némításnál <strong>2 hónap</strong>, kitiltásnál
-                          <strong>3 hónap</strong> szabálysértés nélkül eggyel lejjebb kerülsz. A táblázatban nem
-                          szereplő esetekben a staff a leginkább hasonló indok alapján dönt.</li>
-                  </ul>
-                  <div class="rules-table-wrap">
-                      <table class="rules-table rules-table-levels">
-                          <thead>
-                              <tr><th>Indok</th><th>1. szint</th><th>2. szint</th><th>3. szint</th><th>4. szint</th></tr>
-                          </thead>
-                          <tbody>
-                              <tr><td>Spam / flood (3.7)</td><td>30 perc némítás</td><td>2 óra némítás</td><td>12 óra némítás</td><td><span class="sanction sanction-temp">3 nap kitiltás</span></td></tr>
-                              <tr><td>Indokolatlan megemlítés (3.8)</td><td>1 óra némítás</td><td>6 óra némítás</td><td>1 nap némítás</td><td><span class="sanction sanction-temp">3 nap kitiltás</span></td></tr>
-                              <tr><td>Káromkodás (3.9)</td><td>30 perc némítás</td><td>1 óra némítás</td><td>3 óra némítás</td><td>1 nap némítás</td></tr>
-                              <tr><td>Sértegetés / provokálás (3.9)</td><td>2 óra némítás</td><td>12 óra némítás</td><td>3 nap némítás</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td></tr>
-                              <tr><td>Toxikus magatartás / zaklatás (3.9)</td><td>1 nap némítás</td><td><span class="sanction sanction-temp">3 nap kitiltás</span></td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td></tr>
-                              <tr><td>Rasszista / gyűlöletkeltő beszéd (3.10)</td><td>1 nap némítás</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td><td><span class="sanction sanction-perm">Örök kitiltás</span></td></tr>
-                              <tr><td>18+ / sokkoló tartalom (3.11)</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td><td><span class="sanction sanction-perm">Örök kitiltás</span></td><td class="na">-</td></tr>
-                              <tr><td>Hangcsatorna zavarása (3.13, 3.15)</td><td>1 óra némítás</td><td>6 óra némítás</td><td><span class="sanction sanction-temp">1 nap kitiltás</span></td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td></tr>
-                              <tr><td>Nem megfelelő profil (3.4)</td><td>Felszólítás a módosításra</td><td><span class="sanction sanction-temp">1 nap kitiltás</span></td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td></tr>
-                              <tr><td>Megszemélyesítés (3.5)</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td><td><span class="sanction sanction-perm">Örök kitiltás</span></td><td class="na">-</td></tr>
-                              <tr><td>Hirdetés / DM-reklám (3.16)</td><td>1 nap némítás</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td><td><span class="sanction sanction-perm">Örök kitiltás</span></td></tr>
-                              <tr><td>Átverés, adathalász / kártékony link (3.17)</td><td><span class="sanction sanction-perm">Örök kitiltás</span></td><td class="na">-</td><td class="na">-</td><td class="na">-</td></tr>
-                              <tr><td>Személyes adatok közzététele (3.18)</td><td><span class="sanction sanction-temp">30 nap kitiltás</span></td><td><span class="sanction sanction-perm">Örök kitiltás</span></td><td class="na">-</td><td class="na">-</td></tr>
-                              <tr><td>Ticket-visszaélés (3.21, 3.22)</td><td>Ticket lezárása</td><td>1 nap némítás</td><td>3 nap némítás</td><td><span class="sanction sanction-temp">7 nap kitiltás</span></td></tr>
-                              <tr><td>Büntetés megkerülése (3.2)</td><td>A mellékfiók <span class="sanction sanction-perm">örök kitiltása</span>, a fő fiók büntetése duplázódik</td><td class="na">-</td><td class="na">-</td><td class="na">-</td></tr>
-                          </tbody>
-                      </table>
-                  </div>
-
-                  <h4>Kitiltás alatt: fellebbezés</h4>
-                  <ul class="rules-list">
-                      <li data-n="3.31">Kitiltás alatt a <strong>⚖️┃fellebbezés</strong> csatornában a
-                          <strong>Fellebbezés nyitása</strong> gombbal nyithatsz fellebbezési ticketet.</li>
-                      <li data-n="3.32"><strong>24 óránként egy</strong> fellebbezést nyithatsz. Elutasított
-                          fellebbezés után legközelebb 24 óra múlva próbálkozhatsz újra.</li>
-                      <li data-n="3.33">A fellebbezésben írd le, mi történt, és miért kéred a felülvizsgálatot;
-                          bizonyítékot (képet, videót) is csatolhatsz. A staff a büntetéshez rögzített
-                          bizonyítékok alapján dönt.</li>
-                      <li data-n="3.34">Trágár, fenyegető vagy spammelő fellebbezés azonnali lezárást jelent, és a
-                          büntetés meghosszabbítható. A játékbeli büntetések fellebbezését lásd a
-                          <a href="#rules" data-rules-goto="fellebbezes">6. pontban</a>.</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="jatekmodok">
-                  <h3>4. Játékmódok</h3>
-                  <p class="panel-lead">Az általános és a chat-szabályok minden játékmódban érvényesek. Az alábbiak
-                      kifejezetten az adott játékmódra vonatkozó, kiegészítő szabályok.</p>
-
-                  <h4 class="rules-mode rules-mode-kingdoms">👑 Kingdoms</h4>
-                  <ul class="rules-list">
-                      <li data-n="4.1">Egy karakter egyidejűleg csak <strong>egy királyságnak</strong> lehet a tagja -
-                          a kettős tagság (pl. beépülés kémkedés céljából másodfiókkal) szabályszegésnek
-                          minősül.</li>
-                      <li data-n="4.2">A királyság vezetője felelős azért, amit a tagjai a királyság nevében,
-                          szervezetten tesznek.</li>
-                      <li data-n="4.3">Tilos az ún. "spawn camping" - egy másik királyság spawn- vagy
-                          core-pontjának folyamatos, a kilépést/visszatérést ellehetetlenítő ostromlása.</li>
-                      <li data-n="4.4">A királyságok közti diplomácia (szövetség, hadüzenet) kizárólag az in-game
-                          rendszeren keresztül érvényes - egy szóbeli megállapodás megszegése önmagában nem
-                          staff-ügy, azt a királyságok egymás közt rendezik.</li>
-                      <li data-n="4.5">Tilos a staffot arra kérni, hogy avatkozzon be királyságok közötti csatákba
-                          vagy kereskedelmi vitákba - kivéve, ha az általános szabályok valamelyike sérül.</li>
-                      <li data-n="4.6">A királyság nevében, címerében, leírásában és az épületekben ugyanazok a
-                          tartalmi szabályok érvényesek, mint a chatben (nem lehet sértő, trágár, 18+ vagy
-                          önkényuralmi).</li>
-                  </ul>
-
-                  <h4 class="rules-mode rules-mode-momentum">🔱 Momentum PvP</h4>
-                  <ul class="rules-list">
-                      <li data-n="4.7">A kasztok (kitek) és képességek visszatöltési idejének (cooldown) bármilyen kliensoldali
-                          kihasználása, megkerülése tilos.</li>
-                      <li data-n="4.8">Duel vagy aréna közben a szándékos kilépés az ellenfél elől (combat logging)
-                          ismétlődő esetben időszakos PvP-tiltást von maga után.</li>
-                      <li data-n="4.9">Csapatos módokban a csapatváltás (team switching) csalás céljából tilos.</li>
-                      <li data-n="4.10">A ranglista/rating manipulálása - például barátok közötti szándékos
-                          vesztés (boosting) - tilos.</li>
-                  </ul>
-
-                  <h4 class="rules-mode rules-mode-elyvientrum">🪄 Elyvientrum</h4>
-                  <ul class="rules-list">
-                      <li data-n="4.11">Dungeon- vagy boss-harc közben a szándékos AFK-zás csapatban, amivel a
-                          harc terhét a többiekre hárítod, ismétlődés esetén szankcionált.</li>
-                      <li data-n="4.12">Tilos a mana-rendszer vagy bármely képesség-cooldown hibájának (bugjának)
-                          kihasználása.</li>
-                      <li data-n="4.13">A játékosok közti kereskedelem az Elyvientrum piacterén megengedett, de a
-                          csalás - például fizetés nélküli áru átvétele - tilos.</li>
-                      <li data-n="4.14">A kifejezetten PvP-zónának kijelölt területeken a más játékosoktól
-                          szerzett dungeon-/próba-tárgyak kifosztása szabályos része a játékmenetnek.</li>
-                  </ul>
-
-                  <h4 class="rules-mode rules-mode-foci">⚽ Football</h4>
-                  <ul class="rules-list">
-                      <li data-n="4.15">Tilos a pálya elhagyása, illetve a labda fizikai motorjának hibáit
-                          kihasználó bármilyen exploit.</li>
-                      <li data-n="4.16">A Gyorsulás-képesség (dash) szándékos, más játékosok akadályozására vagy
-                          a pálya széléről való eltávolítására való visszaélése tilos.</li>
-                      <li data-n="4.17">A mérkőzés szándékos feladása vagy AFK-zás csapatjáték közben tilos.</li>
-                      <li data-n="4.18">A statisztikák (gólok, meccsek, győzelmek) manipulálása, illetve a
-                          barátok közötti szándékos vesztés (boosting) tilos.</li>
-                  </ul>
-
-                  <h4 class="rules-mode rules-mode-kreativ">🏗 Kreatív</h4>
-                  <ul class="rules-list">
-                      <li data-n="4.19">Más telkén csak a tulajdonos engedélyével építhetsz - a griefelés és a
-                          kapott jogokkal (add, trust) való visszaélés szabályszegésnek minősül.</li>
-                      <li data-n="4.20">Tilos a szervert terhelő építmény (lag-gép, végtelen redstone, mob- vagy
-                          entitásgyár, TNT-lánc), valamint a telekhatárok és limitek megkerülése, WorldEdittel is.</li>
-                      <li data-n="4.21">Más építményét csak engedéllyel másolhatod, és nem adhatod ki sajátként -
-                          versenyre csak saját, a verseny alatt készült munkával lehet nevezni.</li>
-                      <li data-n="4.22">Saját zenét csak akkor tölthetsz fel, ha a sajátod, jogdíjmentes vagy
-                          megosztásra engedélyezett - ismert sláger, filmzene, illetve fülsértő vagy ijesztő hang tilos,
-                          minden feltöltés a neveddel naplózódik.</li>
-                      <li data-n="4.23">Tilos az értékelések manipulálása - értékeléscsere, lejárató értékelés,
-                          kéregetés vagy másodfiókos értékelés.</li>
-                      <li data-n="4.24">A telek-, warp- és csapatnevekben, táblákon, hologramokon, NPC-ken és
-                          építményekben ugyanazok a tartalmi szabályok érvényesek, mint a chatben (nem lehet sértő,
-                          trágár, 18+ vagy önkényuralmi).</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="buntetesek">
-                  <h3>5. Büntetések</h3>
-                  <p class="panel-lead">A büntetések célja nem a kiközösítés, hanem hogy mindenkinek jó legyen a
-                      játék. Minden szabálysértés egy <strong>szinttel</strong> feljebb visz az adott kategóriában,
-                      a szint pedig idővel magától csökken, ha nem szegsz újra szabályt.</p>
-
-                  <h4>Hogyan működik?</h4>
-                  <div class="sanction-levels">
-                      <div class="sanction-level">
-                          <span class="sanction sanction-mute">Némítás</span>
-                          <p>Chat-korlátozás. <strong>2 hónap</strong> szabálysértés nélkül a szinted eggyel
-                              csökken.</p>
-                      </div>
-                      <div class="sanction-level">
-                          <span class="sanction sanction-temp">Kitiltás</span>
-                          <p>Kizárás a szerverről. <strong>3 hónap</strong> szabálysértés nélkül a szinted eggyel
-                              csökken.</p>
-                      </div>
-                      <div class="sanction-level">
-                          <span class="sanction sanction-warn">CBan</span>
-                          <p>Kliens-kitiltás: a SolarClient launcher sem használható a megadott ideig.</p>
-                      </div>
-                      <div class="sanction-level">
-                          <span class="sanction sanction-perm">Örök ban</span>
-                          <p>Lejárati idő nélküli kitiltás - csak a legsúlyosabb esetekben.</p>
-                      </div>
-                  </div>
-
-                  <h4>Némítások</h4>
-                  <div class="rules-table-wrap">
-                      <table class="rules-table rules-table-levels">
-                          <thead>
-                              <tr><th>Indok</th><th>1. szint</th><th>2. szint</th><th>3. szint</th><th>4. szint</th><th>5. szint</th><th>6. szint</th></tr>
-                          </thead>
-                          <tbody>
-                              <tr><td>Káromkodás</td><td>45 perc</td><td>60 perc</td><td>2 óra</td><td>3 óra</td><td>4 óra</td><td class="na">-</td></tr>
-                              <tr><td>Sértegetés / szidás</td><td>90 perc</td><td>3 óra</td><td>12 óra</td><td>1 nap</td><td>3 nap</td><td class="na">-</td></tr>
-                              <tr><td>Spam</td><td>30 perc</td><td>60 perc</td><td>90 perc</td><td>2 óra</td><td>3 óra</td><td class="na">-</td></tr>
-                              <tr><td>Provokálás</td><td>90 perc</td><td>3 óra</td><td>12 óra</td><td>1 nap</td><td>3 nap</td><td class="na">-</td></tr>
-                              <tr><td>Kéregetés</td><td>15 perc</td><td>30 perc</td><td>60 perc</td><td>90 perc</td><td>2 óra</td><td class="na">-</td></tr>
-                              <tr><td>Rasszista beszéd</td><td>2 óra</td><td>5 óra</td><td>1 nap</td><td>3 nap</td><td>3 nap</td><td class="na">-</td></tr>
-                              <tr><td>18+ tartalom</td><td>60 perc</td><td>90 perc</td><td>2 óra</td><td>5 óra</td><td>1 nap</td><td class="na">-</td></tr>
-                              <tr><td>Toxikus magatartás</td><td>1 nap</td><td>7 nap</td><td>14 nap</td><td class="na">-</td><td><span class="sanction sanction-temp">15 nap kitiltás</span></td><td><span class="sanction sanction-temp">25 nap kitiltás</span></td></tr>
-                              <tr><td>Hirdetés</td><td>6 óra</td><td>12 óra</td><td>1 nap</td><td>7 nap</td><td><span class="sanction sanction-temp">10 nap kitiltás</span></td><td class="na">-</td></tr>
-                          </tbody>
-                      </table>
-                  </div>
-
-                  <h4>Kitiltások</h4>
-                  <div class="rules-table-wrap">
-                      <table class="rules-table rules-table-levels">
-                          <thead>
-                              <tr><th>Indok</th><th>1. szint</th><th>2. szint</th><th>3. szint</th><th>4. szint</th><th>5. szint</th><th>6. szint</th></tr>
-                          </thead>
-                          <tbody>
-                              <tr><td>Segédprogram használata</td><td>15 nap<small class="cban">5 nap CBan</small></td><td>25 nap<small class="cban">10 nap CBan</small></td><td>50 nap<small class="cban">15 nap CBan</small></td><td>90 nap<small class="cban">30 nap CBan</small></td><td>120 nap<small class="cban">45 nap CBan</small></td><td><span class="sanction sanction-perm">Örök ban</span><small class="cban">90 nap CBan</small></td></tr>
-                              <tr><td>Trollkodás</td><td>1 nap</td><td>2 nap</td><td>3 nap</td><td>4 nap</td><td>7 nap</td><td class="na">-</td></tr>
-                              <tr><td>Staff szidása / provokálása</td><td>15 nap</td><td>20 nap</td><td>25 nap</td><td>30 nap</td><td>45 nap</td><td class="na">-</td></tr>
-                              <tr><td>Átverés / átverési kísérlet</td><td>30 nap</td><td>45 nap</td><td>60 nap</td><td>90 nap</td><td>120 nap</td><td class="na">-</td></tr>
-                              <tr><td>Hiba kihasználása</td><td>30 nap</td><td>45 nap</td><td>60 nap</td><td>90 nap</td><td>120 nap</td><td class="na">-</td></tr>
-                              <tr><td>Tiltott névhasználat</td><td><span class="sanction sanction-perm">Örök ban</span></td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td></tr>
-                              <tr><td>Feltörés / feltörési kísérlet</td><td>30 nap<small class="cban">30 nap CBan</small></td><td>60 nap<small class="cban">60 nap CBan</small></td><td>90 nap<small class="cban">90 nap CBan</small></td><td>120 nap<small class="cban">120 nap CBan</small></td><td>180 nap<small class="cban">180 nap CBan</small></td><td class="na">-</td></tr>
-                              <tr><td>Multikarakter</td><td>20 nap</td><td>45 nap</td><td>60 nap</td><td>90 nap</td><td>120 nap</td><td class="na">-</td></tr>
-                              <tr><td>Szerver szidása</td><td>30 nap</td><td>45 nap</td><td>60 nap</td><td>90 nap</td><td>120 nap</td><td class="na">-</td></tr>
-                              <tr><td>Team / crossteam</td><td>1 nap</td><td>3 nap</td><td>7 nap</td><td>14 nap</td><td class="na">-</td><td class="na">-</td></tr>
-                              <tr><td>Karaktermegosztás</td><td>20 nap</td><td>30 nap</td><td>45 nap</td><td>60 nap</td><td class="na">-</td><td class="na">-</td></tr>
-                              <tr><td>Killfarm</td><td>8 nap</td><td>12 nap</td><td>16 nap</td><td>22 nap</td><td class="na">-</td><td class="na">-</td></tr>
-                          </tbody>
-                      </table>
-                  </div>
-                  <p class="rules-table-note"><strong>CBan</strong> = kliens-kitiltás: ennyi ideig a hivatalos
-                      Solaryn kliens (launcher) sem használható.</p>
-
-                  <h4>Alapelvek</h4>
-                  <ul class="rules-list">
-                      <li data-n="5.1">Minden szabálysértés eggyel emeli a büntetési szintedet az adott indoknál. A
-                          szint idővel csökken: némításnál <strong>2 hónap</strong>, kitiltásnál <strong>3
-                          hónap</strong> szabálysértés nélkül eggyel lejjebb kerülsz.</li>
-                      <li data-n="5.2">A táblázatban nem szereplő szabálysértéseknél a staff a leginkább hasonló
-                          indok alapján dönt a büntetésről.</li>
-                      <li data-n="5.3">A büntetés megkerülése (pl. másik fiókkal) multikarakternek minősül, és
-                          aszerint büntetendő.</li>
-                      <li data-n="5.4">Rang vagy vásárolt tartalom nem mentesít a büntetés alól, és a kitiltás vagy
-                          rangvesztés nem jogosít visszatérítésre (lásd <a href="#rules" data-rules-goto="vasarlas">7. pont</a>).</li>
-                      <li data-n="5.5">A büntetésről a staffal a chaten vagy a Discord nyilvános csatornáin
-                          vitatkozni tilos - erre a <a href="#rules" data-rules-goto="fellebbezes">fellebbezés</a> szolgál.</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="fellebbezes">
-                  <h3>6. Jelentés &amp; fellebbezés</h3>
-                  <p class="panel-lead">Szabálysértőt láttál, vagy úgy érzed, igazságtalanul büntettünk meg? Mindkét
-                      esetben Discord ticketben tudunk segíteni.</p>
-
-                  <h4>Szabálysértő jelentése</h4>
-                  <ol class="rules-steps">
-                      <li><strong>Rögzíts bizonyítékot</strong> - videót vagy képernyőképet, amin látszik a
-                          játékosnév, az időpont és a szabálysértés. Csalásnál videó szükséges.</li>
-                      <li><strong>Nyiss ticketet</strong> a Discord szerverünkön a jelentés kategóriában.</li>
-                      <li><strong>Add meg az adatokat</strong>: a játékos nevét, a játékmódot, a pontos időpontot és
-                          röviden, mi történt.</li>
-                      <li><strong>Légy türelemmel</strong> - minden jelentést kivizsgálunk, de a kiszabott
-                          büntetés részleteiről nem minden esetben adunk tájékoztatást.</li>
-                  </ol>
-                  <ul class="rules-list">
-                      <li data-n="6.1">Hamis vagy rosszhiszemű jelentés, illetve szerkesztett, félrevezető
-                          bizonyíték beküldése büntetést von maga után.</li>
-                      <li data-n="6.2">Tilos a chaten vagy a Discordon nyilvánosan "csalózni", megszégyeníteni
-                          másokat - a gyanúdat ticketben jelezd.</li>
-                  </ul>
-
-                  <h4>Büntetés fellebbezése</h4>
-                  <ol class="rules-steps">
-                      <li><strong>Nyiss fellebbezési ticketet</strong> a Discordon (Discord-kitiltás esetén a
-                          <a href="#rules" data-rules-point="3.31">⚖️┃fellebbezés</a> csatornán, 24 óránként egyszer).</li>
-                      <li><strong>Add meg a részleteket</strong>: a játékosneved, a büntetés típusát és idejét,
-                          valamint az indokot, amit kaptál.</li>
-                      <li><strong>Írd le őszintén</strong>, miért gondolod, hogy a büntetés téves, vagy miért
-                          érdemelsz második esélyt - ha van, csatolj bizonyítékot.</li>
-                  </ol>
-                  <ul class="rules-list">
-                      <li data-n="6.3">Büntetésenként egy fellebbezést bírálunk el - újra csak akkor, ha új
-                          bizonyíték merül fel.</li>
-                      <li data-n="6.4">A fellebbezést a büntetéstől számított <strong>30 napon belül</strong>
-                          nyújthatod be.</li>
-                      <li data-n="6.5">A fellebbezés elbírálásáig a büntetés érvényben marad.</li>
-                      <li data-n="6.6">A fellebbezésben tett valótlan állítás a fellebbezés elutasítását, és akár
-                          a büntetés súlyosbítását is eredményezheti.</li>
-                      <li data-n="6.7">Lehetőség szerint nem az a staff tag bírálja el a fellebbezést, aki a
-                          büntetést kiszabta.</li>
-                      <li data-n="6.8">Csalás miatti kitiltás fellebbezésekor PC Checket kérhetünk (lásd 1.23 és a
-                          <a href="#legal" data-legal-link="pccheck">PC Check</a> leírást).</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="vasarlas">
-                  <h3>7. Vásárlás &amp; PrémiumPont</h3>
-                  <p class="panel-lead">A SolarCenteres vásárlások legfontosabb szabályai röviden. A kötelező érvényű
-                      feltételeket az <a href="#legal" data-legal-link="aszf">Általános Szerződési Feltételek</a> tartalmazzák.</p>
-
-                  <ul class="rules-list">
-                      <li data-n="7.1">Rangot, csomagot és PrémiumPontot kizárólag a hivatalos
-                          <b>SolarCenter</b> felületén vásárolj. Más forrásból
-                          szerzett tartalomért nem vállalunk felelősséget, és az külön értesítés nélkül
-                          visszavonható.</li>
-                      <li data-n="7.2">A megvásárolt termékek digitális termékek, teljesítésük automatikus
-                          (általában 2-5 percen belül). Ha nem érkezik meg, nyiss ticketet, és add meg a fizetési
-                          azonosítót.</li>
-                      <li data-n="7.3">A digitális termékek nem visszatéríthetők, kivéve, ha a szolgáltató
-                          hibájából nem kerülnek teljesítésre.</li>
-                      <li data-n="7.4">A vásárlás nem mentesít a szabályok alól: a kitiltás vagy rangvesztés nem
-                          jogosít visszatérítésre, kivéve, ha az a szolgáltató hibájából történt.</li>
-                      <li data-n="7.5">A fizetés jogosulatlan visszaterhelése (chargeback) vagy bármilyen
-                          visszaélés a fizetési rendszerekkel az érintett fiókok végleges kitiltását vonja maga
-                          után.</li>
-                      <li data-n="7.6">A PrémiumPont és a vásárolt tartalmak nem válthatók vissza valódi pénzre, és
-                          nem adhatók el valódi pénzért vagy más szerver valutájáért.</li>
-                      <li data-n="7.7">Kiskorúként csak szülői (törvényes képviselői) beleegyezéssel vásárolj, és
-                          mindig csak a saját vagy engedéllyel használt fizetési eszközzel.</li>
-                  </ul>
-              </div>
-
-              <div class="rules-panel" data-rules-panel="tartalom">
-                  <h3>8. Tartalomkészítők</h3>
-                  <p class="panel-lead">Örülünk minden videónak, streamnek és rövid klipnek, ami a Solarynon
-                      készül! Hogy mindenki jól járjon, néhány szabályt azért itt is kérünk betartani.</p>
-
-                  <ul class="rules-list">
-                      <li data-n="8.1">A szerveren szabadon készíthetsz videót, streamet vagy rövid tartalmat - a
-                          felvétel közben is érvényes a teljes szabályzat.</li>
-                      <li data-n="8.2">Tilos olyan tartalmat közzétenni, amely bugot, exploitot vagy csalási
-                          módszert mutat be vagy tanít - a hibát előbb jelentsd ticketben.</li>
-                      <li data-n="8.3">Tilos a még nem publikus információk (fejlesztés alatt álló funkciók,
-                          belső staff-ügyek, tesztszerverek) kiszivárogtatása.</li>
-                      <li data-n="8.4">Tilos más játékosokat tartalom kedvéért célzottan zaklatni, provokálni vagy
-                          a beleegyezésük nélkül nevetségessé tenni.</li>
-                      <li data-n="8.5">Tilos a szervert, a staffot vagy a játékosokat szándékosan lejárató,
-                          valótlan vagy félrevezető tartalom (lásd 1.19).</li>
-                      <li data-n="8.6">A Solaryn nevét és logóját használhatod a tartalmaidban, de nem úgy, hogy az
-                          hivatalos Solaryn-tartalomnak tűnjön, és nem más szerver hirdetésére.</li>
-                      <li data-n="8.7">Rendszeresen készítesz tartalmat a Solarynról? Keress minket ticketben - a
-                          közös lehetőségeket ott egyeztetjük.</li>
-                  </ul>
-              </div>
-
-              <p class="rules-empty">Nincs a keresésnek megfelelő szabálypont. Próbálj más kifejezést, vagy kérdezz minket ticketben!</p>
-            </div>
-            </div>
-
-            <aside class="page-aside" data-help>
-              <div class="faq-search-wrap rules-search-wrap">
-                <label class="faq-search-label" for="rulesSearch">Keresés a szabályzatban</label>
-                <input type="search" id="rulesSearch" class="gift-modal-input" placeholder="Pl. VPN, spam, fellebbezés..." autocomplete="off" />
-                <span class="rules-search-count" id="rulesSearchCount" aria-live="polite"></span>
-              </div>
-              <nav class="card rules-nav" aria-label="Fejezetek">
-                <div class="card-title">Fejezetek</div>
-                <button type="button" class="rules-tab active" data-rules-tab="altalanos" aria-current="true"><span class="rules-tab-n">1.</span><span>Általános szabályok</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="kozossegi"><span class="rules-tab-n">2.</span><span>Chat &amp; kommunikáció</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="discord"><span class="rules-tab-n">3.</span><span>Discord szabályzat</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="jatekmodok"><span class="rules-tab-n">4.</span><span>Játékmódok</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="buntetesek"><span class="rules-tab-n">5.</span><span>Büntetések</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="fellebbezes"><span class="rules-tab-n">6.</span><span>Jelentés &amp; fellebbezés</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="vasarlas"><span class="rules-tab-n">7.</span><span>Vásárlás &amp; PrémiumPont</span></button>
-                <button type="button" class="rules-tab" data-rules-tab="tartalom"><span class="rules-tab-n">8.</span><span>Tartalomkészítők</span></button>
-              </nav>
-            </aside>
-          </div>
         </section>
 
         <section class="view" data-view="legal">
@@ -3517,13 +2849,12 @@
             Vissza
           </button>
           <h1 class="page-title">Jogi dokumentumok</h1>
-          <p class="page-note">ÁSZF, adatkezelési tájékoztató, PC Check és impresszum.</p>
+          <p class="page-note">ÁSZF, adatkezelési tájékoztató és impresszum.</p>
 
           <div class="legal-tabs">
             <button class="legal-tab active" data-legal="aszf">ÁSZF</button>
             <button class="legal-tab" data-legal="adatkezeles">Adatkezelés</button>
             <button class="legal-tab" data-legal="kliens">Kliens és launcher</button>
-            <button class="legal-tab" data-legal="pccheck">PC Check</button>
             <button class="legal-tab" data-legal="impresszum">Impresszum</button>
           </div>
 
@@ -3657,7 +2988,6 @@
                 <li><b>Resend</b> (Resend, Inc., USA): az emailek kiküldése (adatfeldolgozó).</li>
                 <li><b>Google</b> (Google Ireland Ltd.): a solarynnetwork@gmail.com címre küldött leveleid a Gmail szolgáltatásban tárolódnak.</li>
                 <li><b>Discord</b> (Discord Inc., USA): ha összekötöd a fiókodat, vagy a Discordon írsz nekünk.</li>
-                <li><b>Avenge</b> (avenge.hu): ha a staff PC Checket kér tőled, a vizsgálatot az Avenge PC Check eszközével végezzük. Az Avenge programja által gyűjtött adatokat az Avenge a saját <a href="https://avenge.hu/jogi/adatkezeles" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztatója</a> szerint kezeli (lásd a „PC Check” részt).</li>
                 <li><b>A személyzet</b> tagjai: csak azt látják, ami a feladatukhoz kell, ezt jogosultságonként állítjuk be.</li>
                 <li><b>Hatóság</b>: csak ha jogszabály kötelez rá.</li>
               </ul>
@@ -3750,46 +3080,6 @@
               </ul>
             </div>
 
-            <div class="legal-panel" data-legal-panel="pccheck">
-              <h3>PC Check (Avenge)</h3>
-              <p class="legal-meta">Hatályos 2026. december 6-tól. Ez a rész a játékszabályzat (1.22-1.24. és 6.8. pont) kiegészítése: leírja, mikor és hogyan kérhetünk tőled PC Checket.</p>
-
-              <div class="legal-callout">
-                <div>
-                  <b>A részletes feltételek az Avenge oldalán</b>
-                  <p>Hogy a vizsgálóprogram pontosan mit néz, milyen adatot gyűjt és meddig őrzi, azt az Avenge saját dokumentumai írják le. Kérjük, a vizsgálat előtt olvasd el őket.</p>
-                </div>
-                <a class="btn-outline" href="https://avenge.hu/jogi/aszf" target="_blank" rel="noopener noreferrer">Avenge ÁSZF megnyitása</a>
-              </div>
-
-              <h4>1. Mi az a PC Check</h4>
-              <p>A PC Check (más néven SS vagy screenshare) egy ellenőrzés, amellyel megnézzük, hogy a gépeden nincs-e csalásra alkalmas program vagy módosítás. A Solaryn ehhez az <b>Avenge PC Check</b> vizsgálóeszközt használja, amely egy Windows-programból és a staff webes paneljéből áll.</p>
-
-              <h4>2. Mikor kérhetünk PC Checket</h4>
-              <ul>
-                <li><b>Bármikor, ha csalás gyanúja merül fel</b>: például egy jelentés, a csalásvédelem jelzése vagy a staff saját megfigyelése alapján.</li>
-                <li><b>Csalás miatti kitiltás fellebbezésekor</b>: ha segédprogram használata miatt tiltottunk ki, és ezt fellebbezed, a fellebbezés elbírálásához PC Checket kérhetünk.</li>
-              </ul>
-
-              <h4>3. Hogyan zajlik</h4>
-              <ul>
-                <li>A PC Checket mindig a staff egy tagja kéri, a játékban vagy a Discordon, és ad hozzá egy kódot.</li>
-                <li>A vizsgálatot te indítod el a gépeden, az Avenge programjával és a kapott kóddal. A program nem része a SolarLaunchernek és a SolarClientnek, csak a vizsgálathoz kell futtatnod. A SolarClient saját csalásvédelméről a „Kliens és launcher” rész szól.</li>
-                <li>Csak a staff által kért vizsgálatban vegyél részt, és csak a hivatalos Avenge programot használd. Ha valaki más kér tőled ilyet, vagy más programot akar veled futtatni, ne tedd meg, és jelentsd ticketben.</li>
-                <li>Az Avenge feltételei: <a href="https://avenge.hu/jogi/aszf" target="_blank" rel="noopener noreferrer">Általános Szerződési Feltételek</a>, <a href="https://avenge.hu/jogi/adatkezeles" target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató</a>.</li>
-              </ul>
-
-              <h4>4. Az eredmény és a döntés</h4>
-              <ul>
-                <li>Ha a vizsgálat csalásra alkalmas programot vagy annak nyomát találja, a játékszabályzat szerinti büntetést kapod (<a href="#rules" data-rules-point="1.12">Szabályzat 1.12-1.13. pont</a> és <a href="#rules" data-rules-goto="buntetesek">5. fejezet</a>).</li>
-                <li>A PC Check eredménye segít a döntésben, de a végső döntést mindig a staff hozza meg. Ha szerinted tévedtünk, ticketben fellebbezhetsz.</li>
-                <li>A kért PC Check megtagadását, félbehagyását vagy kijátszását (például programok törlését vagy leállítását közvetlenül a vizsgálat előtt) a staff a döntésnél figyelembe veheti. Csalás miatti kitiltás fellebbezésekor a PC Check vállalása nélkül a fellebbezést nem tudjuk elfogadni.</li>
-              </ul>
-
-              <h4>5. Adatkezelés</h4>
-              <p>A vizsgálat során gyűjtött adatokat az Avenge kezeli, a saját adatkezelési tájékoztatója szerint. Ha a vizsgálat alapján büntetést szabunk ki, annak adatait a többi szankcióhoz hasonlóan kezeljük (Adatkezelési tájékoztató, 2. pont, „Szankciók” sor).</p>
-            </div>
-
             <div class="legal-panel" data-legal-panel="impresszum">
               <h3>Impresszum</h3>
               <p class="legal-meta">Utoljára frissítve: 2026. október 8.</p>
@@ -3817,87 +3107,12 @@
         <span>&copy; 2026 SolarynNetwork</span>
         <nav class="footer-links" aria-label="Jogi és súgó linkek">
           <a href="#faq" data-view-link="faq">GYIK</a>
-          <a href="#rules" data-view-link="rules">Szabályzat</a>
           <a href="#legal" data-legal-link="aszf">ÁSZF</a>
           <a href="#legal" data-legal-link="adatkezeles">Adatvédelem</a>
           <a href="#legal" data-legal-link="impresszum">Impresszum</a>
           <button type="button" class="footer-link-btn" id="btnCookieSettings">Süti beállítások</button>
         </nav>
       </footer>
-    </div>
-  </div>
-
-  <div class="modal-overlay hidden" id="lookModal" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
-    <div class="modal-card look-card">
-      <div class="look-head">
-        <h3 id="lookTitle">Megjelenés</h3>
-        <button type="button" class="look-x" data-look-close aria-label="Bezárás">&times;</button>
-      </div>
-      <p class="look-lead">Szabd a Centert a saját ízlésedre. Minden azonnal látszik, és ezen az eszközön megmarad.</p>
-
-      <section class="look-row">
-        <div class="look-label"><b>Lekerekítés</b><span id="lookRoundValue">Kerek</span></div>
-        <input type="range" id="lookRound" min="0" max="160" step="5" value="100" aria-label="Lekerekítés mértéke" />
-        <div class="look-presets" role="group" aria-label="Lekerekítés előbeállításai">
-          <button type="button" data-round="0"><i class="lp-shape" style="--lp: 0" aria-hidden="true"></i>Szögletes</button>
-          <button type="button" data-round="40"><i class="lp-shape" style="--lp: .4" aria-hidden="true"></i>Enyhe</button>
-          <button type="button" data-round="100"><i class="lp-shape" style="--lp: 1" aria-hidden="true"></i>Kerek</button>
-          <button type="button" data-round="160"><i class="lp-shape" style="--lp: 1.6" aria-hidden="true"></i>Nagyon kerek</button>
-        </div>
-      </section>
-
-      <section class="look-row">
-        <div class="look-label"><b>Betűtípus</b><span>A szövegek és a címek betűi</span></div>
-        <div class="look-seg look-fonts" role="radiogroup" aria-label="Betűtípus" data-look="font">
-          <button type="button" role="radio" data-value="poppins"><b class="lf-aa lf-poppins" aria-hidden="true">Aa</b>Modern</button>
-          <button type="button" role="radio" data-value="system"><b class="lf-aa lf-system" aria-hidden="true">Aa</b>Letisztult</button>
-          <button type="button" role="radio" data-value="serif"><b class="lf-aa lf-serif" aria-hidden="true">Aa</b>Klasszikus</button>
-          <button type="button" role="radio" data-value="pixel"><b class="lf-aa lf-pixel" aria-hidden="true">Aa</b>Pixeles</button>
-        </div>
-      </section>
-
-      <section class="look-row">
-        <div class="look-label"><b>Ablakok színe</b><span id="lookWinValue">A téma színe</span></div>
-        <div class="look-swatches" role="radiogroup" aria-label="Ablakok színe">
-          <button type="button" role="radio" class="look-swatch is-theme" data-win="theme" title="A téma színe" aria-label="A téma színe"><i class="lsw-dot" aria-hidden="true"></i></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#717171" title="Szürke" aria-label="Szürke"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#000000" title="Fekete" aria-label="Fekete"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#26437a" title="Kék" aria-label="Kék"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#004f60" title="Óceán" aria-label="Óceán"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#20512d" title="Zöld" aria-label="Zöld"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#52356f" title="Lila" aria-label="Lila"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#712a33" title="Bordó" aria-label="Bordó"></button>
-          <button type="button" role="radio" class="look-swatch" data-win="#603b1a" title="Barna" aria-label="Barna"></button>
-          <label class="look-swatch is-custom" title="Saját szín"><input type="color" id="lookWinCustom" value="#3a4a6b" aria-label="Saját ablakszín" /></label>
-        </div>
-      </section>
-
-      <section class="look-row">
-        <div class="look-label"><b>Üveghatás</b><span>Mennyire látszik át a háttér a lapokon</span></div>
-        <div class="look-seg" role="radiogroup" aria-label="Üveghatás" data-look="glass">
-          <button type="button" role="radio" data-value="clear">Áttetsző</button>
-          <button type="button" role="radio" data-value="soft">Mérsékelt</button>
-          <button type="button" role="radio" data-value="solid">Tömör</button>
-        </div>
-      </section>
-
-      <section class="look-row">
-        <div class="look-label"><b>Mozgások</b><span>Beúszások, fénycsíkok, lebegés</span></div>
-        <div class="look-seg" role="radiogroup" aria-label="Mozgások" data-look="motion">
-          <button type="button" role="radio" data-value="full">Teljes</button>
-          <button type="button" role="radio" data-value="reduced">Visszafogott</button>
-        </div>
-      </section>
-
-      <section class="look-row look-row-inline">
-        <div class="look-label"><b>Háttérfények</b><span>A színes fényfoltok a háttérben</span></div>
-        <label class="switch"><input type="checkbox" id="lookOrbs" aria-label="Háttérfények" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
-      </section>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-outline" id="lookReset">Alaphelyzet</button>
-        <button type="button" class="btn-glow" data-look-close>Kész</button>
-      </div>
     </div>
   </div>
 
@@ -4147,7 +3362,6 @@
         <button type="button" class="legal-tab" data-legal-modal-tab="aszf">ÁSZF</button>
         <button type="button" class="legal-tab" data-legal-modal-tab="adatkezeles">Adatkezelés</button>
         <button type="button" class="legal-tab" data-legal-modal-tab="kliens">Kliens és launcher</button>
-        <button type="button" class="legal-tab" data-legal-modal-tab="pccheck">PC Check</button>
         <button type="button" class="legal-tab" data-legal-modal-tab="impresszum">Impresszum</button>
       </div>
       <div class="legal-modal-body" id="legalModalBody"></div>
@@ -4155,12 +3369,15 @@
   </div>
 
   <script src="skin3d.js?v=20261014a" defer></script>
-  <script src="app.js?v=20261206a" defer></script>
+  <script src="app.js?v=20261115a" defer></script>
   <script src="media-calendar.js?v=20261101b" defer></script>
-  <script src="casino-admin.js?v=20261206a" defer></script>
   <script src="bundles.js?v=20261103a" defer></script>
   <script src="staff-tasks.js?v=20261110a" defer></script>
-  <script src="ui.js?v=20261123a" defer></script>
-  <script src="shell.js?v=20261206a" defer></script>
+  <script src="ui.js?v=20261014a" defer></script>
+  <script src="pixel-icons.js?v=20261114a" defer></script>
+  <script src="world.js?v=20261110a" defer></script>
+  <script src="design.js?v=20261114a" defer></script>
+  <script src="quest.js?v=20261106b" defer></script>
+  <script src="season-fx.js?v=20261014a" defer></script>
 </body>
 </html>

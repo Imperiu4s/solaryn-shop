@@ -8,37 +8,36 @@
   <title>A keresett oldal nem található - SolarCenter</title>
   <meta name="description" content="A keresett oldal nem található a SolarCenteren." />
   <meta name="robots" content="noindex, follow" />
-  <meta name="theme-color" content="#111015" />
+  <meta name="theme-color" content="#0a0a0d" />
   <link rel="icon" type="image/png" href="/assets/solaryn-icon.png?v=20261122" />
-  <script src="/theme.js?v=20261129b"></script>
-  <link rel="stylesheet" href="/center.css?v=20261206a" />
+  <script src="/theme.js?v=20261106a"></script>
+  <link rel="stylesheet" href="/style.css?v=20261103a" />
+  <link rel="stylesheet" href="/block.css?v=20261106c" />
   <style>
-    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
-      background-image: radial-gradient(1200px 500px at 50% -10%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%); }
-    .err { width: min(520px, 100%); padding: 26px; color: var(--text); background: var(--panel);
-      box-shadow: 0 0 0 2px var(--edge), inset 0 2px 0 var(--hi), 8px 10px 0 rgba(0, 0, 0, .3); }
-    .err-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font: 400 15px var(--f-block); }
-    .err-brand img { width: 28px; height: 28px; }
-    .err b { display: block; font: 400 56px/1 var(--f-block); color: var(--gold); margin-bottom: 10px; }
-    .err h1 { font: 400 22px/1.2 var(--f-block); margin: 0 0 10px; }
+    body { overflow: hidden; }
+    #errSky { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .err { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); padding: 24px; color: var(--text); background: var(--panel); box-shadow: inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--lo), 0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), -4px 0 0 0 var(--edge), 4px 0 0 0 var(--edge), 6px 12px 0 0 rgba(0, 0, 0, .35); }
+    .err b { display: block; font: 400 64px/1 var(--f-block); color: var(--gold); margin-bottom: 8px; }
+    .err h1 { font: 400 24px/1.15 var(--f-block); margin: 0 0 10px; }
     .err p { margin: 0 0 18px; font-size: 14px; color: var(--text-dim); }
-    .err code { display: block; font: 400 12px var(--f-mono); word-break: break-all; background: none; box-shadow: none; padding: 0; color: var(--text-faint); }
+    .err code { font: 400 12px var(--f-mono); word-break: break-all; background: none; padding: 0; color: var(--text-faint); }
     .err-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .err-actions a { text-decoration: none; }
+    .err-actions a { display: inline-flex; align-items: center; text-decoration: none; }
   </style>
 </head>
 <body>
+  <canvas id="errSky" aria-hidden="true"></canvas>
   <main class="err">
-    <div class="err-brand"><img src="/assets/solaryn-icon.png?v=20261122" alt="" />SolarCenter</div>
     <b aria-hidden="true">404</b>
-    <h1>Ez az oldal nem található</h1>
-    <p>A cím nem létezik, vagy időközben megváltozott. Innen visszajutsz a főoldalra.</p>
+    <h1>Ez a rész még nem töltődött be</h1>
+    <p>A cím nem létezik, vagy időközben megváltozott. A portál visszavisz a főoldalra.</p>
     <div class="err-actions">
       <a class="btn-glow" href="/">Vissza a főoldalra</a>
       <a class="btn-outline" href="/#faq">Gyakori kérdések</a>
     </div>
     <code id="errPath"></code>
   </main>
-  <script src="/404.js?v=20261122a" defer></script>
+  <script src="/world.js?v=20261106b" defer></script>
+  <script src="/404.js?v=20261106a" defer></script>
 </body>
 </html>
