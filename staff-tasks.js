@@ -40,7 +40,13 @@ const stState = {
   form: { kind: 'bug', priority: 1 },
   openBodies: new Set(),
   noteFor: null,
-  timer: null
+  timer: null,
+  pending: [],          // az űrlapon kiválasztott, még fel nem töltött fájlok
+  removeFiles: new Set(), // szerkesztéskor törlésre jelölt meglévő csatolmányok
+  blobs: new Map(),     // csatolmány-id -> Promise<objectURL> (hitelesített letöltés)
+  maxFileBytes: 10 * 1024 * 1024,
+  maxFiles: 15,
+  attachFor: null
 };
 
 (function loadPrefs() {
@@ -237,6 +243,9 @@ function stItemHtml(t) {
         ? `<button type="button" class="btn-outline" data-act="status" data-status="open" data-id="${t.id}">Mégsem csinálom</button>`
         : `<button type="button" class="btn-outline" data-act="status" data-status="progress" data-id="${t.id}">🔧 Elkezdem</button>`);
   }
+  if (stState.status !== 'archive' && !(stState.noteFor && stState.noteFor.id === t.id)) {
+    actions += `<button type="button" class="btn-outline" data-act="attach" data-id="${t.id}" title="Kép vagy fájl csatolása">📎 Csatolás</button>`;
+  }
   const own = t.canEdit && stState.status !== 'archive'
     ? `<span class="tk-own"><button type="button" class="link-btn" data-act="edit" data-id="${t.id}">Szerkesztés</button><button type="button" class="link-btn" data-act="delete" data-id="${t.id}">Törlés</button></span>`
     : '';
@@ -247,6 +256,7 @@ function stItemHtml(t) {
       <div class="tk-head"><h3 class="tk-title">${escapeHtml(t.title)}</h3>${prio}</div>
       <div class="tk-meta">${meta}</div>
       ${body}
+      ${(t.files || []).length ? `<div class="tk-attach">${t.files.map((x) => stFileHtml(x)).join('')}</div>` : ''}
       ${statusLine}
       <div class="tk-actions">${actions}${own}</div>
     </div>
@@ -273,6 +283,7 @@ function stRenderList() {
   </section>`).join('');
   const note = $('#stNoteInput');
   if (note) note.focus();
+  stHydrateThumbs($('#stList'));
 }
 
 function stRender() {
@@ -285,6 +296,8 @@ async function loadStaffTasks(opts = {}) {
   try {
     const data = await stApi('/api/staff/tasks');
     stState.meta = { kinds: data.kinds, servers: data.servers, categories: data.categories, holdHours: data.holdHours };
+    if (data.maxFileBytes) stState.maxFileBytes = data.maxFileBytes;
+    if (data.maxFiles) stState.maxFiles = data.maxFiles;
     stState.board = data.tasks;
     if (stState.status === 'archive') await stLoadArchive();
     if (!opts.quiet || $('section[data-view="staffTasks"]').classList.contains('active')) stRender();
@@ -340,6 +353,9 @@ function stOpenForm(task) {
   $('#stBody').value = task ? task.body : '';
   $('#stFormMsg').textContent = '';
   $('#stFormMsg').classList.remove('error');
+  stState.pending = [];
+  stState.removeFiles = new Set();
+  stRenderFormFiles();
   stRenderFormPills();
   $('#stForm').classList.remove('hidden');
   $('#stNewBtn').classList.add('hidden');
@@ -349,6 +365,8 @@ function stOpenForm(task) {
 
 function stCloseForm() {
   stState.editing = null;
+  stState.pending = [];
+  stState.removeFiles = new Set();
   $('#stForm').classList.add('hidden');
   $('#stNewBtn').classList.remove('hidden');
 }
@@ -381,7 +399,20 @@ $('#stForm')?.addEventListener('submit', async (e) => {
     const data = editing
       ? await stApi('/api/staff/tasks/' + editing, 'PUT', body)
       : await stApi('/api/staff/tasks', 'POST', body);
-    stState.board = editing ? stState.board.map((t) => (t.id === editing ? data.task : t)) : [data.task, ...stState.board];
+    let task = data.task;
+    for (const fid of stState.removeFiles) {
+      try { task = (await stApi('/api/staff/tasks/files/' + fid, 'DELETE')).task; } catch (err) { showToast(err.message, true); }
+    }
+    const failed = [];
+    for (let i = 0; i < stState.pending.length; i++) {
+      const p = stState.pending[i];
+      msg.classList.remove('error');
+      msg.textContent = `Feltöltés: ${p.file.name} (${i + 1}/${stState.pending.length})...`;
+      try { task = (await stUploadFile(task.id, p.file)).task; } catch (err) { failed.push(`${p.file.name}: ${err.message}`); }
+    }
+    msg.textContent = '';
+    stState.board = editing ? stState.board.map((t) => (t.id === editing ? task : t)) : [task, ...stState.board];
+    if (failed.length) showToast('Nem sikerült feltölteni: ' + failed.join(' · '), true);
     stCloseForm();
     if (!editing && !['todo', 'all'].includes(stState.status)) stState.status = 'todo';
     stRender();
@@ -457,10 +488,13 @@ $('#stList')?.addEventListener('click', async (e) => {
     bodyEl.classList.toggle('open');
     return;
   }
+  const fileBtn = e.target.closest('[data-file]');
+  if (fileBtn) return stOpenFile(Number(fileBtn.dataset.file));
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const id = Number(b.dataset.id);
   const act = b.dataset.act;
+  if (act === 'attach') { stState.attachFor = id; return $('#stCardFile').click(); }
   if (act === 'status') return stSetStatus(id, b.dataset.status);
   if (act === 'ask') { stState.noteFor = { id, status: b.dataset.status }; return stRenderList(); }
   if (act === 'note-cancel') { stState.noteFor = null; return stRenderList(); }
@@ -487,3 +521,162 @@ $('#stList')?.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape' && stState.noteFor) { stState.noteFor = null; stRenderList(); }
 });
+
+// ---- Csatolmányok -----------------------------------------------------------------------------
+const ST_FILE_ICONS = { log: '📜', txt: '📜', md: '📜', yml: '⚙️', yaml: '⚙️', json: '⚙️', toml: '⚙️', properties: '⚙️', csv: '📊',
+  pdf: '📕', zip: '🗜️', gz: '🗜️', jar: '☕', schem: '🧱', schematic: '🧱', litematic: '🧱', mp4: '🎬', webm: '🎬', mp3: '🎵', ogg: '🎵' };
+function stFmtSize(n) {
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  if (n >= 1024) return Math.round(n / 1024) + ' kB';
+  return n + ' B';
+}
+function stExt(name) { return (String(name).match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || ''; }
+
+// Meglévő csatolmány (kártyán / űrlapon). removable = törölhető az űrlapon.
+function stFileHtml(f, removable) {
+  const inner = f.image
+    ? `<img class="tk-file-thumb" data-thumb="${f.id}" alt="" />`
+    : `<span class="tk-file-ico" aria-hidden="true">${ST_FILE_ICONS[stExt(f.name)] || '📄'}</span>`;
+  const title = `${f.name} · ${stFmtSize(f.size)} · ${f.uploadedBy}`;
+  return `<span class="tk-file-wrap" style="position:relative;display:inline-flex"><button type="button" class="tk-file" data-file="${f.id}" title="${escapeHtml(title)}">${inner}<span class="tk-file-name">${escapeHtml(f.name)}</span><span class="tk-file-size">${stFmtSize(f.size)}</span></button>`
+    + (removable ? `<button type="button" class="tk-file-x" data-file-del="${f.id}" aria-label="${escapeHtml(f.name)} eltávolítása">×</button>` : '') + '</span>';
+}
+
+function stFileBlob(id) {
+  if (!stState.blobs.has(id)) {
+    stState.blobs.set(id, fetch(`${BACKEND_URL}/api/staff/tasks/files/${id}`, { headers: { Authorization: 'Bearer ' + session.token } })
+      .then(async (r) => {
+        if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch {} throw new Error(m || 'A csatolmány nem tölthető le.'); }
+        return URL.createObjectURL(await r.blob());
+      })
+      .catch((err) => { stState.blobs.delete(id); throw err; }));
+  }
+  return stState.blobs.get(id);
+}
+
+function stHydrateThumbs(root) {
+  if (!root) return;
+  root.querySelectorAll('img[data-thumb]:not([src])').forEach((img) => {
+    stFileBlob(Number(img.dataset.thumb)).then((url) => { img.src = url; }).catch(() => { img.alt = '!'; });
+  });
+}
+
+function stAllFiles() {
+  const out = new Map();
+  for (const t of [...stState.board, ...(stState.archive || [])]) for (const f of t.files || []) out.set(f.id, f);
+  return out;
+}
+
+async function stOpenFile(id) {
+  const f = stAllFiles().get(id);
+  if (!f) return;
+  let url;
+  try { url = await stFileBlob(id); } catch (err) { return showToast(err.message, true); }
+  if (!f.image) {
+    const a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
+  const box = document.createElement('figure');
+  box.className = 'tk-lightbox';
+  box.innerHTML = `<div><img alt="${escapeHtml(f.name)}" src="${url}" /><figcaption>${escapeHtml(f.name)} · ${stFmtSize(f.size)} · ${escapeHtml(f.uploadedBy)}<a href="${url}" download="${escapeHtml(f.name)}">Letöltés</a></figcaption></div>`;
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  box.addEventListener('click', (e) => { if (!e.target.closest('a')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(box);
+}
+
+async function stUploadFile(taskId, file) {
+  if (file.size > stState.maxFileBytes) throw new Error(`túl nagy (max. ${stFmtSize(stState.maxFileBytes)})`);
+  const fd = new FormData();
+  fd.append('file', file, file.name || 'kep.png');
+  const res = await fetch(`${BACKEND_URL}/api/staff/tasks/${taskId}/files`, { method: 'POST', headers: { Authorization: 'Bearer ' + session.token }, body: fd });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok || !data.ok) throw new Error(data.message || 'Nem sikerült feltölteni.');
+  return data;
+}
+
+// Az űrlap csatolmány-listája: meglévők (szerkesztéskor) + új, még fel nem töltöttek.
+function stRenderFormFiles() {
+  const box = $('#stFormFiles');
+  if (!box) return;
+  const task = stState.editing ? stFind(stState.editing) : null;
+  const existing = (task?.files || []).filter((f) => !stState.removeFiles.has(f.id));
+  box.innerHTML = existing.map((f) => stFileHtml(f, true)).join('')
+    + stState.pending.map((p, i) => {
+      const inner = p.url ? `<img class="tk-file-thumb" src="${p.url}" alt="" />` : `<span class="tk-file-ico" aria-hidden="true">${ST_FILE_ICONS[stExt(p.file.name)] || '📄'}</span>`;
+      return `<span class="tk-file-wrap" style="position:relative;display:inline-flex"><span class="tk-file pending" title="Mentéskor töltődik fel">${inner}<span class="tk-file-name">${escapeHtml(p.file.name)}</span><span class="tk-file-size">${stFmtSize(p.file.size)}</span></span><button type="button" class="tk-file-x" data-pending-del="${i}" aria-label="${escapeHtml(p.file.name)} eltávolítása">×</button></span>`;
+    }).join('');
+  stHydrateThumbs(box);
+}
+
+function stAddPending(files) {
+  const task = stState.editing ? stFind(stState.editing) : null;
+  let room = stState.maxFiles - ((task?.files || []).length - stState.removeFiles.size) - stState.pending.length;
+  for (const raw of files) {
+    let file = raw;
+    if (room <= 0) { showToast(`Egy bejegyzéshez legfeljebb ${stState.maxFiles} csatolmány tartozhat.`, true); break; }
+    if (file.size > stState.maxFileBytes) { showToast(`${file.name}: túl nagy (max. ${stFmtSize(stState.maxFileBytes)})`, true); continue; }
+    // vágólapról beillesztett kép: adjunk neki beszédes nevet
+    if (!file.name || file.name === 'image.png') {
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+      file = new File([file], `kepernyokep-${stamp}.png`, { type: file.type || 'image/png' });
+    }
+    const url = /^image\//.test(file.type) ? URL.createObjectURL(file) : null;
+    stState.pending.push({ file, url });
+    room--;
+  }
+  stRenderFormFiles();
+}
+
+(function initStaffTaskFiles() {
+  const drop = $('#stDrop');
+  const input = $('#stFiles');
+  if (!drop || !input) return;
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { stAddPending([...input.files]); input.value = ''; });
+  for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); });
+  for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, () => drop.classList.remove('drag'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); stAddPending([...(e.dataTransfer?.files || [])]); });
+  $('#stForm').addEventListener('paste', (e) => {
+    const files = [...(e.clipboardData?.files || [])];
+    if (!files.length) return;
+    e.preventDefault();
+    stAddPending(files);
+  });
+  $('#stFormFiles').addEventListener('click', (e) => {
+    const p = e.target.closest('[data-pending-del]');
+    if (p) {
+      const [gone] = stState.pending.splice(Number(p.dataset.pendingDel), 1);
+      if (gone?.url) URL.revokeObjectURL(gone.url);
+      return stRenderFormFiles();
+    }
+    const d = e.target.closest('[data-file-del]');
+    if (d) { stState.removeFiles.add(Number(d.dataset.fileDel)); return stRenderFormFiles(); }
+    const f = e.target.closest('[data-file]');
+    if (f) stOpenFile(Number(f.dataset.file));
+  });
+
+  // Kártyáról csatolás (bármelyik staff): rejtett fájlválasztó
+  const cardInput = document.createElement('input');
+  cardInput.type = 'file'; cardInput.multiple = true; cardInput.hidden = true; cardInput.id = 'stCardFile';
+  document.body.appendChild(cardInput);
+  cardInput.addEventListener('change', async () => {
+    const id = stState.attachFor;
+    const files = [...cardInput.files];
+    cardInput.value = '';
+    if (!id || !files.length) return;
+    let task = null;
+    for (const file of files) {
+      try { task = (await stUploadFile(id, file)).task; } catch (err) { showToast(`${file.name}: ${err.message}`, true); }
+    }
+    if (task) {
+      stState.board = stState.board.map((t) => (t.id === id ? task : t));
+      stRenderList();
+      showToast('Csatolva.');
+    }
+  });
+})();

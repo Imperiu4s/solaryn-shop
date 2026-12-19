@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="ui.css?v=20261014a" />
   <link rel="stylesheet" href="design.css?v=20261103a" />
   <link rel="stylesheet" href="seasonal.css?v=20261014a" />
-  <link rel="stylesheet" href="block.css?v=20261115a" />
+  <link rel="stylesheet" href="block.css?v=20261219a" />
 
   <script type="application/ld+json">
   {
@@ -1258,6 +1258,15 @@
             </div>
             <label class="tk-field">Cím<input type="text" id="stTitle" maxlength="140" placeholder="Röviden, mi a gond vagy mi az ötlet" required /></label>
             <label class="tk-field">Leírás<textarea id="stBody" maxlength="4000" rows="4" placeholder="Hol, mikor, hogyan lehet előidézni; vagy mit javasolsz pontosan"></textarea></label>
+            <div class="tk-field">
+              <span class="tk-label">Képek és fájlok</span>
+              <div class="tk-drop" id="stDrop" tabindex="0" role="button" aria-label="Képek és fájlok csatolása">
+                <span class="tk-drop-ico" aria-hidden="true">📎</span>
+                <span><b>Húzd ide</b>, kattints a tallózáshoz, vagy illessz be képet (Ctrl+V).<br><small id="stDropHint">Kép, napló, config, schematic, zip… fájlonként max. 10 MB.</small></span>
+                <input type="file" id="stFiles" multiple hidden />
+              </div>
+              <div class="tk-files" id="stFormFiles"></div>
+            </div>
             <p class="redeem-result" id="stFormMsg"></p>
             <div class="tk-form-foot">
               <button type="button" class="btn-outline" id="stCancelBtn">Mégse</button>
@@ -3372,7 +3381,7 @@
   <script src="app.js?v=20261115a" defer></script>
   <script src="media-calendar.js?v=20261101b" defer></script>
   <script src="bundles.js?v=20261103a" defer></script>
-  <script src="staff-tasks.js?v=20261110a" defer></script>
+  <script src="staff-tasks.js?v=20261219a" defer></script>
   <script src="ui.js?v=20261014a" defer></script>
   <script src="pixel-icons.js?v=20261114a" defer></script>
   <script src="world.js?v=20261110a" defer></script>
