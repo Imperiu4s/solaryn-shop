@@ -3598,6 +3598,10 @@ function renderPkgCard(item, locked) {
   const walletDisabled = locked || !walletAffordable;
   const walletLabel = !locked && !walletAffordable ? 'Nincs elég egyenleged' : `Egyenlegből (${formatHuf(item.priceHuf)})`;
   const walletBtn = `<button type="button" class="btn-outline btn-buy-wallet" data-item-id="${item.id}"${walletDisabled ? ' disabled' : ''}>${walletLabel}</button>`;
+  // A kitiltás-csökkentés PrémiumPontból is megvehető (a többi tételnek nincs pricePp-je).
+  const ppBtn = item.pricePp
+    ? `<button type="button" class="btn-outline btn-buy-wallet btn-buy-pp" data-pp-item-id="${item.id}"${locked ? ' disabled' : ''}>PrémiumPontból (${formatPp(item.pricePp)})</button>`
+    : '';
   return `
     <div class="pkg-card${item.featured ? ' featured' : ''}${locked ? ' pkg-card-locked' : ''}">
       ${discountBadge}
@@ -3606,6 +3610,7 @@ function renderPkgCard(item, locked) {
       <div class="pkg-price">${priceHtml}</div>
       <button type="button" class="btn-buy" data-item-id="${item.id}"${locked || cardOff ? ' disabled' : ''}>${cardOff ? 'Kártyás fizetés hamarosan' : 'Vásárlás kártyával'}</button>
       ${walletBtn}
+      ${ppBtn}
       ${giftBtn}
       ${lockedNote}
     </div>
@@ -7132,11 +7137,13 @@ document.addEventListener('click', (e) => {
   if (btn && !btn.disabled) buyItemWithWallet(btn.dataset.itemId, btn);
 });
 
+// viaWallet: true = forint-egyenleg, 'pp' = PrémiumPont, üres = bankkártya
 function purchaseWaiverModal(itemId, okLabel, viaWallet) {
   const item = shopCatalog.find((i) => i.id === itemId);
   const name = item ? item.label : 'a termék';
   let price = '';
-  if (item && viaWallet) price = formatHuf(item.priceHuf);
+  if (item && viaWallet === 'pp') price = formatPp(item.pricePp);
+  else if (item && viaWallet) price = formatHuf(item.priceHuf);
   else if (item && item.cardPriceCents !== null && item.cardPriceCents !== undefined) {
     const approx = approxHufText(item.cardPriceCents, item.cardCurrency);
     price = formatMoney(item.cardPriceCents, item.cardCurrency) + (approx ? ` (${approx})` : '');
@@ -7232,6 +7239,47 @@ async function buyItemWithWallet(itemId, buttonEl) {
     showPurchaseSuccessModal();
   } catch {
     showToast('Nem sikerült elérni a szervert.', true);
+    buttonEl.disabled = false;
+    buttonEl.textContent = originalText;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-buy-pp[data-pp-item-id]');
+  if (btn && !btn.disabled) buyItemWithPp(btn.dataset.ppItemId, btn);
+});
+
+async function buyItemWithPp(itemId, buttonEl) {
+  if (!session || !session.token) {
+    showToast('A vásárláshoz jelentkezz be.', true);
+    return;
+  }
+  const item = shopCatalog.find((i) => i.id === itemId);
+  if (!item || !item.pricePp) return;
+  if (currentPpBalance < item.pricePp) {
+    showToast(`Nincs elég PrémiumPontod (${formatPp(currentPpBalance)} van, ${formatPp(item.pricePp)} kellene).`, true);
+    return;
+  }
+  if (!(await purchaseWaiverModal(itemId, 'Vásárlás PrémiumPontból', 'pp'))) return;
+  const originalText = buttonEl.textContent;
+  buttonEl.disabled = true;
+  buttonEl.textContent = 'Vásárlás...';
+  try {
+    const res = await fetch(BACKEND_URL + '/api/shop/checkout-with-pp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token },
+      body: JSON.stringify({ itemId, withdrawalWaiver: true })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      showToast(data.message || 'Nem sikerült a vásárlás.', true);
+      return;
+    }
+    applyPpBalance(data.ppBalance);
+    showPurchaseSuccessModal();
+  } catch {
+    showToast('Nem sikerült elérni a szervert.', true);
+  } finally {
     buttonEl.disabled = false;
     buttonEl.textContent = originalText;
   }
